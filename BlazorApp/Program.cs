@@ -1,10 +1,11 @@
+using BlazorApp._state;
 using BlazorApp.Components;
+using BlazorApp.Controllers;
+using BlazorApp.Core.Model;
+using BlazorApp.Core.Service;
 using BlazorApp.EntityFramework.Context;
 using BlazorApp.Service;
 using Microsoft.EntityFrameworkCore;
-using BlazorApp._state;
-using BlazorApp.Core.Service;
-using BlazorApp.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +34,7 @@ builder.Services.AddSingleton<VoiceCommandService>();
 builder.Services.AddScoped<RecorderService>();
 builder.Services.AddHttpClient<SpeechToTextService>();
 builder.Services.AddScoped<IntentService>();
+builder.Services.AddScoped<OperationContext>();
 
 var cs = builder.Configuration.GetConnectionString("Default");
 

@@ -1,0 +1,67 @@
+﻿@using BlazorApp.Core.Component
+@using BlazorApp.Core.Model
+@using ViewModel
+@implements IAIOperable
+
+<input type="checkbox"
+       checked="@Value"
+       @onchange="OnChange" />
+
+@code {
+    [CascadingParameter] TrackingScope<TestPerson>? Scope { get; set; } = null;
+    [CascadingParameter] AIInteractionScope? AIScope { get; set; } = null;
+    [Parameter] public bool Value { get; set; } = false;
+    [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+
+
+    #region LifeCycle
+    protected override void OnInitialized()
+    {
+        AIScope?.Register(this);
+    }
+    #endregion
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        var newValue = Convert.ToBoolean(e.Value);
+
+        // TrackingScope があるときだけ世界線を記録
+        if (Scope is not null)
+        {
+            await Scope.NotifyChangedAsync();    // Tracking
+        }
+        await ValueChanged.InvokeAsync(newValue);
+    }
+
+    #region IAIOperatabel実装
+
+    [Parameter] public string DisplayName { get; set; } = string.Empty;
+
+    private const string ComponentType = "CheckBox";
+
+    public async Task SetValue(object? value)
+    {
+        // Setの前に入力可能化のGateが必要
+        // Visible Disabledの状態を確認して、入力可能な場合のみSetする
+        if (Scope is not null)
+        {
+           await Scope.NotifyChangedAsync();    // Tracking
+        }
+
+        // ValueをSet
+        Value = Convert.ToBoolean(value);
+
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    public object CreateOperationInfo()
+    {
+        return new
+        {
+            DisplayName = DisplayName,
+            Value = Value,
+            ComponentType = ComponentType
+        };
+    }
+    #endregion
+}

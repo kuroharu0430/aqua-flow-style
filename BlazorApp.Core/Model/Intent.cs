@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Mime;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace BlazorApp.Core.Model
 {
     public class Intent
     {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
         public IntentType Type { get; set; }
 
-        public int TargetId { get; set; }
-
+        public List<int> TargetIds { get; set; } = [];
         public string? Value { get; set; }
 
         public float Confidence { get; set; }

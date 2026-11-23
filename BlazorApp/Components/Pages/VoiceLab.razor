@@ -1,12 +1,12 @@
 ﻿@page "/VoiceLab"
 @rendermode InteractiveServer
-@implements IOperationScopeOwner
 
 @inject IJSRuntime JS
 @inject RecorderService Recorder
 @inject SpeechToTextService STT
 @inject UndoManager UndoManager
 @inject IntentService IntentService
+@inject OperationContext OperationContext
 
 @using System.Text.Json
 @using BlazorApp.Core.Component
@@ -16,28 +16,26 @@
 @using Service
 @using ViewModel
 
-<CascadingValue Value="(IOperationScopeOwner)this">
+<CascadingValue Value="OperationContext">
+
     <h3>Voice Lab</h3>
 
     <h3>🎤 Audio Recorder Test</h3>
 
     <button @onclick="StartRecording">録音開始</button>
     <button @onclick="StopRecording">録音停止</button>
-    <div>
-        <p>@status</p>
-        <p>@result</p>
-    </div>
+
     <AIInteractionScope DisplayName="個人情報">
         <p>個人情報</p>
-        <TrackingScope ViewModel="person" OnChanged="OnPersonChanged">
+        <TrackingScope ViewModel="Person" OnChanged="OnPersonChanged">
             <div class="person-form">
                 <div class="form-row">
                     <label for="person-name">名前</label>
-                    <TextBox DisplayName="名前" Control="NameControl" @bind-Value="person.Name" />
+                    <TextBox DisplayName="名前" Control="NameControl" @bind-Value="Person.Name" />
                 </div>
                 <div class="form-row">
-                    <label for="person-adress">住所</label>
-                    <TextBox DisplayName="住所" Control="AdressControl" @bind-Value="person.Address" />
+                    <label for="person-address">住所</label>
+                    <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="Person.Address" />
                 </div>
                 @*         <div class="form-row">
                 <label for="person-address">住所</label>
@@ -50,29 +48,71 @@
             </div>
         </TrackingScope>
     </AIInteractionScope>
+
+    <AIInteractionScope DisplayName="個人情報一覧">
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>完了</th>
+                    <th>名前</th>
+                    <th>住所</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var row in PersonList)
+                {
+                    <tr>
+                        <td>
+                            <CheckBox DisplayName="完了"
+                                      @bind-Value="row.IsDone" />
+                        </td>
+                        <td>
+                            <TextBox DisplayName="名前" Control="NameControl" @bind-Value="row.Name" />
+                        </td>
+                        <td>
+                            <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="row.Address" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </AIInteractionScope>
 </CascadingValue>
 
-<div class="interactive-buttons">
-    <button class="button small undo" title="巻き戻しctrl+Z"
-            @onmousedown="() => UndoManager.Undo()" disabled="@(!UndoManager.CanUndo)">
-        <i class="fas fa-undo"></i>
-    </button>
-
-    <button class="button small redo" title="やり直しctrl+shift+Z"
-            @onmousedown="() => UndoManager.Redo()" disabled="@(!UndoManager.CanRedo)">
-        <i class="fas fa-redo"></i>
-    </button>
+<div>
+    <p>@status</p>
+    <p>@result</p>
 </div>
+@if (IntentList.Any())
+{
+    <div style="margin-top:20px;">
+        <h4>Intent一覧</h4>
+
+        @foreach (var intent in IntentList)
+        {
+            <div>
+                @intent.Type |
+                Targets=@string.Join(",", intent.TargetIds) |
+                Value=@intent.Value |
+                Confidence=@intent.Confidence
+            </div>
+        }
+    </div>
+}
 
 
 @code {
     #region Control
     Control NameControl { get; set; } = new();
-    Control AdressControl { get; set; } = new();
+    Control AddressControl { get; set; } = new();
     #endregion
 
     #region ViewModel
-    private TestPerson person { get; set; } = new();
+    private TestPerson Person { get; set; } = new();
+    private List<TestPerson> PersonList { get; set; } = new();
+    private List<Intent> IntentList { get; set; } = new();
     # endregion
     private string status = "待機中";
     private string result = "待機中";
@@ -81,7 +121,11 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        person.Name = "少女A";
+        Person.Name = "少女A";
+        PersonList = CreateDummyPersons();
+
+        // OperationContext
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -93,7 +137,7 @@
                 DotNetObjectReference.Create(this));
 
             // Prevの初期値代入
-            person.Prev = person.DeepCopy();
+            Person.Prev = Person.DeepCopy();
         }
     }
 
@@ -127,18 +171,18 @@
         chunks.Clear();
         result = text;
 
-        // ★ ここで Map を作る 
-        var operationMap = CreateOperationMap();
+        // ★ ここで Map を作る
+        var operationMap = OperationContext.CreateOperationMap();
 
         // ★ Intent を作る
         var prompt = IntentParser.BuildPrompt(text, operationMap);
         // AIに私　IntenListを返却してもらう
-        var intentList = await IntentService.ParseAsync(text, operationMap);
+        IntentList = await IntentService.ParseAsync(text, operationMap);
         // Intent（実行)
-        foreach (var intent in intentList)
+        foreach (var intent in IntentList)
         {
             ExecuteIntent(intent);
-        }   
+        }
 
         StateHasChanged();
     }
@@ -187,64 +231,85 @@
     #region Intent Excute
     private void ApplySet(Intent intent)
     {
-        var operable = FindOperable(intent.TargetId);
+        foreach (var targetId in intent.TargetIds)
+        {
+            var operable = OperationContext.FindOperable(targetId);
 
-        if (operable is null)
-            return;
+            if (operable is null)
+                continue;
 
-        operable.SetValue(intent.Value);
+            operable.SetValue(intent.Value);
+        }
     }
     #endregion
 
-    # region AIInteractionScope関連
-    public List<AIInteractionScope> Scopes { get; } = [];
-
-    private Dictionary<int, IAIOperable> _operableMap = [];
-
-    public void Register(AIInteractionScope scope)
+    private static List<TestPerson> CreateDummyPersons()
     {
-        Scopes.Add(scope);
+        return
+        [
+            new()
+        {
+            IsDone = false,
+            Name = "田中",
+            Age = 32,
+            Address = "大阪市"
+        },
+
+        new()
+        {
+            IsDone = true,
+            Name = "山田",
+            Age = 28,
+            Address = "京都市"
+        },
+
+        new()
+        {
+            IsDone = false,
+            Name = "鈴木",
+            Age = 45,
+            Address = "神戸市"
+        },
+
+        new()
+        {
+            IsDone = false,
+            Name = "佐藤",
+            Age = 25,
+            Address = "奈良市"
+        },
+
+        new()
+        {
+            IsDone = true,
+            Name = "高橋",
+            Age = 39,
+            Address = "和歌山市"
+        },
+
+        new()
+        {
+            IsDone = false,
+            Name = "中村",
+            Age = 51,
+            Address = "吹田市"
+        },
+
+        new()
+        {
+            IsDone = false,
+            Name = "井上",
+            Age = 22,
+            Address = "豊中市"
+        },
+
+        new()
+        {
+            IsDone = true,
+            Name = "小林",
+            Age = 34,
+            Address = "茨木市"
+        }
+        ];
     }
-
-    public string CreateOperationMap()
-    {
-        _operableMap.Clear();
-
-        int id = 1;
-
-        var map =
-            Scopes.Select(scope =>
-            {
-                return new
-                {
-                    scope.DisplayName,
-
-                    Operables = scope.Operables.Select(x =>
-                    {
-                        _operableMap[id] = x;
-
-                        return new
-                        {
-                            Id = id++,
-                            Info = x.CreateOperationInfo()
-                        };
-                    })
-                };
-            });
-
-        return JsonSerializer.Serialize(
-            new
-            {
-                Scopes = map
-            });
-    }
-
-    private IAIOperable? FindOperable(int targetId)
-    {
-        _operableMap.TryGetValue(targetId, out var operable);
-
-        return operable;
-    }
-    #endregion
-
 }

@@ -6,7 +6,7 @@
 </CascadingValue>
 
 @code {
-    [CascadingParameter] public IOperationScopeOwner? Page { get; set; }
+    [CascadingParameter] public OperationContext? Context { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -15,9 +15,9 @@
     public List<IAIOperable> Operables { get; set; } = new();
 
     #region LifeCycle
-        protected override void OnInitialized()
+    protected override void OnInitialized()
     {
-        Page?.Register(this);
+        Context?.Register(this);
     }
     #endregion
 

@@ -6,7 +6,7 @@ namespace BlazorApp.Core.Model
     {
         string DisplayName { get; set; }
 
-        void SetValue(object? value);
+        Task SetValue(object? value);
 
         object CreateOperationInfo();
     }

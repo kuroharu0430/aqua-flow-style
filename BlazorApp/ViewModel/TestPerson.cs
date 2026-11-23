@@ -10,6 +10,7 @@ namespace BlazorApp.ViewModel
     {
         public LayoutStatus LayoutStatus { get; set; } = LayoutStatus.Modified;
 
+        public bool IsDone { get; set; } = false;
         public string Name { get; set; } = string.Empty;
         public int Age { get; set; }
         public string Address { get; set; } = string.Empty;

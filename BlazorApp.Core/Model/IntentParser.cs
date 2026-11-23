@@ -22,6 +22,11 @@
                     {{ResponseExample}}
 
                     {{Notes}}
+
+                    あなたの役割は検索条件を生成することではありません。
+
+                    OperationMapから操作対象を選択し、
+                    対象Id一覧(TargetIds)を返してください。
                     """;
         }
         private static string RolePrompt =>
@@ -35,8 +40,11 @@
             あなたは画面を直接操作しません。
             Intentを生成するだけです。
 
-            対象はOperationMapに存在する要素のみです。
-            存在しない要素は操作対象にしないでください。
+            対象は必ずOperationMapから選択してください。
+            対象が複数存在する場合は
+            TargetIdsに全て含めてください。
+            TargetIdsは空配列でも構いません。
+            OperationMapに存在しないIdを生成してはいけません。
 
             """;
 
@@ -48,7 +56,7 @@
             {
             public IntentType Type { get; set; }
 
-            public int TargetId { get; set; }
+            public List<int> TargetIds { get; set; } = [];
 
             public string? Value { get; set; }
 
@@ -70,8 +78,14 @@
             Type
             実行する操作種類
 
-            TargetId
-            OperationMap上の対象要素のId
+            TargetIds
+            OperationMap上の対象要素のId一覧
+            単一対象の場合も必ず配列にしてください。
+            例
+            [1]
+
+            複数対象の場合
+            [1,2,3]
 
             Value
             設定する値
@@ -93,22 +107,33 @@
             名前を山田にして
 
             返却JSON:
+            以下は正しい例。
+
+            [
+              {
+                "Type":"Set",
+                "TargetIds":[1],
+                "Value":"山田",
+                "Confidence":0.95,
+                "RawText":"名前を山田にして"
+              }
+            ]
+
+            以下は禁止。
 
             {
-            "Type":"Set",
-            "TargetId":1,
-            "Value":"山田",
-            "Confidence":0.95,
-            "RawText":"名前を山田にして"
+              "Type":"Set",
+              "TargetIds":1
             }
-
             """;
 
         private static string Notes =>
             """
             【注意事項】
 
-            JSONのみ返却してください。
+            返却は必ずJSON配列
+
+            単一の場合も配列で返却すること
 
             説明文は禁止です。
 
