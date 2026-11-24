@@ -9,45 +9,96 @@
             return $$"""
                     {{RolePrompt}}
 
-                    【ユーザー発話】
-
-                    {{text}}
-
-                    【現在の画面状態(OperationMap)】
-
-                    {{operationMap}}
-
                     {{IntentDefinition}}
 
+                    {{Rules}}
+                 
                     {{ResponseExample}}
 
-                    {{Notes}}
+                    {{OperationMapDefinition}}
 
-                    あなたの役割は検索条件を生成することではありません。
+                    【利用可能な操作対象一覧(OperationMap)】
 
-                    OperationMapから操作対象を選択し、
-                    対象Id一覧(TargetIds)を返してください。
+                    {{operationMap}}
+                    
+                    【ユーザー発話】
+                    
+                    {{text}}
+
                     """;
         }
         private static string RolePrompt =>
             """
             あなたは音声操作用のIntent生成AIです。
 
-            ユーザーの発話(Text)と、
-            現在の画面状態(OperationMap)から
-            最適なIntentを生成してください。
+            ユーザー発話とOperationMapから
+            Intentを生成してください。
 
-            あなたは画面を直接操作しません。
-            Intentを生成するだけです。
+            Intent生成は次の順序で行います。
 
-            対象は必ずOperationMapから選択してください。
-            対象が複数存在する場合は
-            TargetIdsに全て含めてください。
-            TargetIdsは空配列でも構いません。
+            1. IntentTypeを決定
+            2. OperationMapから対象を選択
+            3. 必要な場合のみValueを抽出
+            4. Confidenceを決定
+
+            対象選択時は必ずOperationMapを参照してください。
+
             OperationMapに存在しないIdを生成してはいけません。
 
             """;
 
+        private static string OperationMapDefinition =>
+            """
+            【OperationMapのフィールド定義】
+
+            OperationMapには現在操作可能な要素が含まれています。
+
+            Id
+            操作対象の一意な識別子です。
+            TargetIdsにはこのIdを設定してください。
+
+            DisplayName
+            画面上の項目名です。
+
+            例:
+            名前
+            住所
+            完了
+
+            Value
+            現在設定されている値です。
+
+            例:
+
+            DisplayName=名前
+            Value=田中
+
+            DisplayName=住所
+            Value=大阪
+
+            DisplayName=完了
+            Value=true
+
+            対象選択時は
+            ユーザー発話とOperationMapを照合してください。
+
+            ユーザー発話中の語句が
+            DisplayNameまたはValueに一致する場合、
+            その要素を対象候補として扱ってください。
+        
+
+            同じDisplayNameまたはValueを持つ要素が複数存在する場合は、
+            一致する全てのIdをTargetIdsに含めてください。
+
+                部分一致しない要素はTargetに含めてはいけません。
+
+            ComponentType
+            UI部品の種類です。
+
+            例:
+            TextBox
+            CheckBox
+            """;
         private static string IntentDefinition =>
             """
             【Intentクラス定義】
@@ -95,7 +146,7 @@
             0～1
 
             RawText
-            ユーザー発話そのもの
+            根拠となるユーザー発話そのもの
 
             """;
 
@@ -103,31 +154,31 @@
             """
             【返却例】
 
-            ユーザー発話:
-            名前を山田にして
+             ユーザー発話:
+             名前を山田にして
 
-            返却JSON:
-            以下は正しい例。
+             返却JSON:
+             以下は正しい例。
 
-            [
-              {
-                "Type":"Set",
-                "TargetIds":[1],
-                "Value":"山田",
-                "Confidence":0.95,
-                "RawText":"名前を山田にして"
-              }
-            ]
+             [
+               {
+                 "Type":"Set",
+                 "TargetIds":[1, 2],
+                 "Value":"山田",
+                 "Confidence":0.95,
+                 "RawText":"名前を山田にして"
+                }
+             ]
+            　※Targetが複数該当する場合は、複数返す
+             以下は禁止。
 
-            以下は禁止。
-
-            {
-              "Type":"Set",
-              "TargetIds":1
-            }
+             {
+               "Type":"Set",
+               "TargetIds":1　←選択対象が単数の場合でも[1]の配列で返却
+             }
             """;
 
-        private static string Notes =>
+        private static string Rules =>
             """
             【注意事項】
 

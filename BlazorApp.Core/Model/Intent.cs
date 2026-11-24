@@ -19,6 +19,8 @@ namespace BlazorApp.Core.Model
         public float Confidence { get; set; }
 
         public string RawText { get; set; } = "";
+
+        public string? Reason { get; set; }
     }
 
     public enum IntentType

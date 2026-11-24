@@ -96,8 +96,9 @@
                 @intent.Type |
                 Targets=@string.Join(",", intent.TargetIds) |
                 Value=@intent.Value |
-                Confidence=@intent.Confidence
-            </div>
+                Confidence=@intent.Confidence |
+                Reason=@intent.Reason
+             </div>
         }
     </div>
 }
@@ -184,6 +185,7 @@
             ExecuteIntent(intent);
         }
 
+        status = "終了";
         StateHasChanged();
     }
     #endregion
