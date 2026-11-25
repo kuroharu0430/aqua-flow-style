@@ -7,17 +7,33 @@
             string operationMap)
         {
             return $$"""
-                    {{RolePrompt}}
+                    あなたはIntent生成AIです。
 
-                    {{IntentDefinition}}
+                    返却はJSON配列。
+                    返却形式:
 
-                    {{Rules}}
-                 
-                    {{ResponseExample}}
+                    [
+                      {
+                        "Type":"Set",
+                        "TargetIds":[1, 2],
+                        "Value":"something"
+                      }
+                    ]
+                    Intentの種類は下記4つから選択
+                    Set : 値を変更
+                    Submit : 実行
+                    Undo : 元に戻す
+                    Select : 選択
 
-                    {{OperationMapDefinition}}
+                    一致するTargetIdを返してください。
+                    変更対象となるTargetIdのみ返してください
+                    同じ値の変更対象が複数存在する場合は、
+                    一致する全てのTargetIdsを返してください。
+                    変更後の値はValueで返してください
 
-                    【利用可能な操作対象一覧(OperationMap)】
+                    Intent, targetに一致しなければ[]で返却。
+
+                    【OperationMap】
 
                     {{operationMap}}
                     
@@ -37,7 +53,7 @@
             Intent生成は次の順序で行います。
 
             1. IntentTypeを決定
-            2. OperationMapから対象を選択
+            2. OperationMapから対象(Target)を検索
             3. 必要な場合のみValueを抽出
             4. Confidenceを決定
 
@@ -45,59 +61,52 @@
 
             OperationMapに存在しないIdを生成してはいけません。
 
+            【返却例】
+             JSONで返却してください
+            
+             [
+               {
+                 "Type":"Set",
+                 "TargetIds":[1, 2],
+                 "Value":"山田",
+                 "Confidence":0.95,
+                 "RawText":"名前を山田にして"
+                }
+             ]
+            IntentTypeが判断できない場合は
+            空配列 [] を返却してください。
+            Targetが複数該当する場合は、複数返す。
+            OperationMap内に一致する対象が存在しない場合は
+            空配列 [] を返却してください。
+            
             """;
 
         private static string OperationMapDefinition =>
             """
-            【OperationMapのフィールド定義】
+            【OperationMapの見方】
 
-            OperationMapには現在操作可能な要素が含まれています。
+            表の列名は項目名を表します。
 
-            Id
-            操作対象の一意な識別子です。
-            TargetIdsにはこのIdを設定してください。
-
-            DisplayName
-            画面上の項目名です。
-
-            例:
-            名前
-            住所
-            完了
-
-            Value
-            現在設定されている値です。
+            各セルには現在値とTargetIdが含まれます。
 
             例:
 
-            DisplayName=名前
-            Value=田中
+            | 完了 | 名前 | 住所 |
+            | --- | --- | --- |
+            | False [TargetId=1] | 田中 [TargetId=2] | 大阪市 [TargetId=3] |
 
-            DisplayName=住所
-            Value=大阪
+            上記の場合
 
-            DisplayName=完了
-            Value=true
+            TargetId=2
+            → 名前列の「田中」
 
-            対象選択時は
-            ユーザー発話とOperationMapを照合してください。
+            TargetId=3
+            → 住所列の「大阪市」
 
-            ユーザー発話中の語句が
-            DisplayNameまたはValueに一致する場合、
-            その要素を対象候補として扱ってください。
-        
+            対象検索時はユーザー発話と表内の値を照合してください。
 
-            同じDisplayNameまたはValueを持つ要素が複数存在する場合は、
-            一致する全てのIdをTargetIdsに含めてください。
-
-                部分一致しない要素はTargetに含めてはいけません。
-
-            ComponentType
-            UI部品の種類です。
-
-            例:
-            TextBox
-            CheckBox
+            発話中の語句と一致するセルが存在する場合、
+            そのセルのTargetIdを対象候補としてください。
             """;
         private static string IntentDefinition =>
             """
@@ -179,24 +188,28 @@
             """;
 
         private static string Rules =>
-            """
-            【注意事項】
+        """
+        【注意事項】
 
-            返却は必ずJSON配列
+        返却は必ずJSON配列
 
-            単一の場合も配列で返却すること
+        単一の場合も配列で返却すること
 
-            説明文は禁止です。
+        説明文は禁止です。
 
-            Markdownは禁止です。
+        Markdownは禁止です。
 
-            OperationMapに存在しないTargetIdは禁止です。
+        OperationMapに存在しないTargetIdは禁止です。
 
-            推測でTargetIdを作らないでください。
+        推測でTargetIdを作らないでください。
 
-            対象が判断できない場合はConfidenceを下げてください。
+        部分一致しない要素はTargetIdsに含めてはいけません。
 
-            """;
+        OperationMap内に一致する対象が存在しない場合は
+        空配列 [] を返却してください。
 
+        対象が曖昧な場合は
+        Confidenceを下げてください。
+        """;
     }
 }

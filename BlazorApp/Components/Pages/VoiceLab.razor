@@ -25,7 +25,7 @@
     <button @onclick="StartRecording">録音開始</button>
     <button @onclick="StopRecording">録音停止</button>
 
-    <AIInteractionScope DisplayName="個人情報">
+ @*    <AIInteractionScope DisplayName="個人情報">
         <p>個人情報</p>
         <TrackingScope ViewModel="Person" OnChanged="OnPersonChanged">
             <div class="person-form">
@@ -37,17 +37,9 @@
                     <label for="person-address">住所</label>
                     <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="Person.Address" />
                 </div>
-                @*         <div class="form-row">
-                <label for="person-address">住所</label>
-                <TextBox @bind-Value="person.Address" />
-            </div> *@
-                @*          <div class="form-row">
-                <label for="person-age">年齢</label>
-                <TextBox @bind-Value="person.Age" />
-            </div> *@
             </div>
         </TrackingScope>
-    </AIInteractionScope>
+    </AIInteractionScope> *@
 
     <AIInteractionScope DisplayName="個人情報一覧">
 
@@ -61,20 +53,24 @@
             </thead>
 
             <tbody>
+                @{
+                    var rowNo = 1;
+                }
                 @foreach (var row in PersonList)
                 {
                     <tr>
                         <td>
                             <CheckBox DisplayName="完了"
-                                      @bind-Value="row.IsDone" />
+                                      @bind-Value="row.IsDone" RowNo="rowNo" ColNo="1"/>
                         </td>
                         <td>
-                            <TextBox DisplayName="名前" Control="NameControl" @bind-Value="row.Name" />
+                            <TextBox DisplayName="名前" Control="NameControl" @bind-Value="row.Name" RowNo="rowNo" ColNo="2" />
                         </td>
                         <td>
-                            <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="row.Address" />
+                            <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="row.Address" RowNo="rowNo" ColNo="3" />
                         </td>
                     </tr>
+                    rowNo++;
                 }
             </tbody>
         </table>
@@ -172,13 +168,26 @@
         chunks.Clear();
         result = text;
 
+        string userText = text;
+
+        try
+        {
+            using var doc = JsonDocument.Parse(text);
+
+            if (doc.RootElement.TryGetProperty("text", out var textElement))
+            {
+                userText = textElement.GetString() ?? text;
+            }
+        }
+        catch
+        {
+            // 普通の文字列ならそのまま使う
+        }
         // ★ ここで Map を作る
         var operationMap = OperationContext.CreateOperationMap();
 
         // ★ Intent を作る
-        var prompt = IntentParser.BuildPrompt(text, operationMap);
-        // AIに私　IntenListを返却してもらう
-        IntentList = await IntentService.ParseAsync(text, operationMap);
+        IntentList = await IntentService.ParseAsync(userText, operationMap);
         // Intent（実行)
         foreach (var intent in IntentList)
         {

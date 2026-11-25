@@ -12,6 +12,9 @@
     [CascadingParameter] AIInteractionScope? AIScope { get; set; } = null;
     [Parameter] public bool Value { get; set; } = false;
     [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+    [Parameter] public int? RowNo { get; set; } = null;
+    [Parameter] public int? ColNo { get; set; } = null;
+
 
 
     #region LifeCycle
@@ -56,11 +59,16 @@
 
     public object CreateOperationInfo()
     {
-        return new
+        return new OperationInfo
         {
             DisplayName = DisplayName,
             Value = Value,
-            ComponentType = ComponentType
+            ComponentType = ComponentType,
+            RowNo = RowNo ?? 0,
+            ColNo = ColNo ?? 0,
+
+            // まずは空でいい
+            Description = string.Empty
         };
     }
     #endregion

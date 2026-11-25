@@ -37,34 +37,68 @@ namespace BlazorApp.Core.Model
         {
             _operableMap.Clear();
 
-            int id = 1;
+            int targetId = 1;
 
-            var map =
-                Scopes.Select(scope =>
+            var items =
+                Scopes
+                .SelectMany(x => x.Operables)
+                .Select(x => new
                 {
-                    return new
+                    Operable = x,
+                    Info = (OperationInfo)x.CreateOperationInfo()
+                })
+                .OrderBy(x => x.Info.RowNo)
+                .ThenBy(x => x.Info.ColNo)
+                .ToList();
+
+            var rows = items
+                .GroupBy(x => x.Info.RowNo)
+                .OrderBy(x => x.Key)
+                .ToList();
+
+            if (!rows.Any())
+            {
+                return string.Empty;
+            }
+
+            var sb = new StringBuilder();
+
+            // Header
+            var headerRow = rows.First();
+
+            sb.Append("| [Header] | ");
+            sb.Append(string.Join(" | ",
+                headerRow.Select(x => x.Info.DisplayName)));
+            sb.AppendLine(" |");
+
+            sb.Append("| --- | ");
+            sb.Append(string.Join(" | ",
+                headerRow.Select(_ => "---")));
+            sb.AppendLine(" |");
+
+            // Data
+            int rowNo = 0;
+
+            foreach (var row in rows)
+            {
+                sb.Append($"| [行番号={rowNo}] | ");
+
+                sb.Append(string.Join(" | ",
+                    row.Select(x =>
                     {
-                        scope.DisplayName,
+                        var id = targetId++;
 
-                        Operables = scope.Operables.Select(x =>
-                        {
-                            _operableMap[id] = x;
+                        _operableMap[id] = x.Operable;
 
-                            return new
-                            {
-                                Id = id++,
-                                Info = x.CreateOperationInfo()
-                            };
-                        })
-                    };
-                });
+                        return $"{x.Info.Value} [TargetId={id}]";
+                    })));
 
-            return JsonSerializer.Serialize(
-                new
-                {
-                    Scopes = map
-                });
+                sb.AppendLine(" |");
+
+                rowNo++;
+            }
+
+            return sb.ToString();
         }
-
     }
 }
