@@ -3,23 +3,17 @@
 @using ViewModel
 @implements IAIOperable
 
-<input id="@Control.Id"
+<input id=""
        type="text"
        value="@Value"
        @onchange="OnChange"
-       class="@Control.CssClass"
-       style="@Control.Style"
-       disabled="@Control.Disabled"
-       hidden="@(!Control.Visible)" />
+ />
 
 @code {
     [CascadingParameter] TrackingScope<TestPerson>? Scope { get; set; } = null;
     [CascadingParameter] AIInteractionScope? AIScope { get; set; } = null;
     [Parameter] public string Value { get; set; } = string.Empty;
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
-    [Parameter] public Control Control { get; set; } = default!;
-    [Parameter] public string? Style { get; set; }
-    [Parameter] public string? CssClass { get; set; }
 
     [Parameter] public int? RowNo { get; set; } = null;
     [Parameter] public int? ColNo { get; set; } = null;

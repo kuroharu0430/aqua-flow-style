@@ -49,6 +49,11 @@
                     <th>完了</th>
                     <th>名前</th>
                     <th>住所</th>
+                    <th>会社</th>
+                    <th>部署</th>
+                    <th>趣味</th>
+                    <th>メール</th>
+                    <th>メモ</th>
                 </tr>
             </thead>
 
@@ -61,13 +66,58 @@
                     <tr>
                         <td>
                             <CheckBox DisplayName="完了"
-                                      @bind-Value="row.IsDone" RowNo="rowNo" ColNo="1"/>
+                                      @bind-Value="row.IsDone"
+                                      RowNo="rowNo"
+                                      ColNo="1" />
                         </td>
+
                         <td>
-                            <TextBox DisplayName="名前" Control="NameControl" @bind-Value="row.Name" RowNo="rowNo" ColNo="2" />
+                            <TextBox DisplayName="名前"
+                                     @bind-Value="row.Name"
+                                     RowNo="rowNo"
+                                     ColNo="2" />
                         </td>
+
                         <td>
-                            <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="row.Address" RowNo="rowNo" ColNo="3" />
+                            <TextBox DisplayName="住所"
+                                     @bind-Value="row.Address"
+                                     RowNo="rowNo"
+                                     ColNo="4" />
+                        </td>
+
+                        <td>
+                            <TextBox DisplayName="会社"
+                                     @bind-Value="row.Company"
+                                     RowNo="rowNo"
+                                     ColNo="5" />
+                        </td>
+
+                        <td>
+                            <TextBox DisplayName="部署"
+                                     @bind-Value="row.Department"
+                                     RowNo="rowNo"
+                                     ColNo="6" />
+                        </td>
+
+                        <td>
+                            <TextBox DisplayName="趣味"
+                                     @bind-Value="row.Hobby"
+                                     RowNo="rowNo"
+                                     ColNo="7" />
+                        </td>
+
+                        <td>
+                            <TextBox DisplayName="メール"
+                                     @bind-Value="row.Email"
+                                     RowNo="rowNo"
+                                     ColNo="8" />
+                        </td>
+
+                        <td>
+                            <TextBox DisplayName="メモ"
+                                     @bind-Value="row.Memo"
+                                     RowNo="rowNo"
+                                     ColNo="9" />
                         </td>
                     </tr>
                     rowNo++;
@@ -263,7 +313,13 @@
             IsDone = false,
             Name = "田中",
             Age = 32,
-            Address = "大阪市"
+            Address = "大阪市",
+            Company = "ABC商事",
+            Department = "営業部",
+            Hobby = "釣り",
+            Email = "tanaka@abc.co.jp",
+            Birthday = new DateTime(1994, 5, 12),
+            Memo = "関西担当"
         },
 
         new()
@@ -271,7 +327,13 @@
             IsDone = true,
             Name = "山田",
             Age = 28,
-            Address = "京都市"
+            Address = "京都市",
+            Company = "ABC商事",
+            Department = "開発部",
+            Hobby = "読書",
+            Email = "yamada@abc.co.jp",
+            Birthday = new DateTime(1998, 2, 8),
+            Memo = "Blazor担当"
         },
 
         new()
@@ -279,7 +341,13 @@
             IsDone = false,
             Name = "鈴木",
             Age = 45,
-            Address = "神戸市"
+            Address = "神戸市",
+            Company = "XYZ工業",
+            Department = "総務部",
+            Hobby = "ゴルフ",
+            Email = "suzuki@xyz.co.jp",
+            Birthday = new DateTime(1981, 10, 21),
+            Memo = "部長"
         },
 
         new()
@@ -287,7 +355,13 @@
             IsDone = false,
             Name = "佐藤",
             Age = 25,
-            Address = "奈良市"
+            Address = "奈良市",
+            Company = "XYZ工業",
+            Department = "営業部",
+            Hobby = "ゲーム",
+            Email = "sato@xyz.co.jp",
+            Birthday = new DateTime(2001, 7, 30),
+            Memo = "新卒3年目"
         },
 
         new()
@@ -295,7 +369,13 @@
             IsDone = true,
             Name = "高橋",
             Age = 39,
-            Address = "和歌山市"
+            Address = "和歌山市",
+            Company = "関西システム",
+            Department = "品質管理部",
+            Hobby = "ランニング",
+            Email = "takahashi@ks.co.jp",
+            Birthday = new DateTime(1987, 1, 16),
+            Memo = "品質責任者"
         },
 
         new()
@@ -303,7 +383,13 @@
             IsDone = false,
             Name = "中村",
             Age = 51,
-            Address = "吹田市"
+            Address = "吹田市",
+            Company = "関西システム",
+            Department = "開発部",
+            Hobby = "写真",
+            Email = "nakamura@ks.co.jp",
+            Birthday = new DateTime(1975, 9, 3),
+            Memo = "アーキテクト"
         },
 
         new()
@@ -311,7 +397,13 @@
             IsDone = false,
             Name = "井上",
             Age = 22,
-            Address = "豊中市"
+            Address = "豊中市",
+            Company = "未来ソフト",
+            Department = "開発部",
+            Hobby = "映画鑑賞",
+            Email = "inoue@future.co.jp",
+            Birthday = new DateTime(2004, 3, 25),
+            Memo = "インターン出身"
         },
 
         new()
@@ -319,7 +411,13 @@
             IsDone = true,
             Name = "小林",
             Age = 34,
-            Address = "茨木市"
+            Address = "茨木市",
+            Company = "未来ソフト",
+            Department = "営業部",
+            Hobby = "サッカー",
+            Email = "kobayashi@future.co.jp",
+            Birthday = new DateTime(1992, 11, 14),
+            Memo = "営業リーダー"
         }
         ];
     }

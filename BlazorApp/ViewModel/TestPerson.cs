@@ -14,6 +14,12 @@ namespace BlazorApp.ViewModel
         public string Name { get; set; } = string.Empty;
         public int Age { get; set; }
         public string Address { get; set; } = string.Empty;
+        public string Company { get; set; } = string.Empty;
+        public string Department { get; set; } = string.Empty;
+        public string Hobby { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public DateTime Birthday { get; set; }
+        public string Memo { get; set; } = string.Empty;
 
         #region ITrackable実装
         public TestPerson Prev { get; set; } = null!;

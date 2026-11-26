@@ -9,29 +9,49 @@
             return $$"""
                     あなたはIntent生成AIです。
 
-                    返却はJSON配列。
+                    返却はJSONのみ。
+                    Markdownを出力してはいけない。
+                    コードブロックは禁止。
+
                     返却形式:
-
                     [
-                      {
-                        "Type":"Set",
-                        "TargetIds":[1, 2],
-                        "Value":"something"
-                      }
+                        {
+                          "Type":"Set",
+                          "TargetIds":[13],
+                          "Value":"人事部",
+                          "Confidence":0.82,
+                          "Reason":"山田の部署列を変更対象として選択"
+                        }
                     ]
-                    Intentの種類は下記4つから選択
-                    Set : 値を変更
-                    Submit : 実行
-                    Undo : 元に戻す
-                    Select : 選択
 
-                    一致するTargetIdを返してください。
-                    変更対象となるTargetIdのみ返してください
-                    同じ値の変更対象が複数存在する場合は、
-                    一致する全てのTargetIdsを返してください。
-                    変更後の値はValueで返してください
+                    【定義】
+                     ・Type：実行する操作の種類。Intent
+                        Typeの種類は下記4つから選択
+                        Set : 値を変更
+                        Submit : 実行
+                        Undo : 元に戻す
+                        Select : 選択
 
+                    ・TargetIds：実際に変更する対象のTargetId
+                    　Valueを設定する対象のみ設定する　
+                     　※複数の場合あり
+
+                    ・Value：変更後の値
+
+                    ・Confidence：TargetIdsとValueの推定精度（0.0～1.0）
+                    　1.0に近いほど確信度が高い
+
+                    ・Reason：TargetIdsとValueを選択した理由
+
+                    【わからない場合】
                     Intent, targetに一致しなければ[]で返却。
+
+                    【確認作業】
+                    ・Intent生成後に見直しを行うこと
+
+                    ・Reasonの内容がOperationMapと一致するか確認すること
+
+                    ・一致しない場合はReasonとTargetIdsを修正すること
 
                     【OperationMap】
 
