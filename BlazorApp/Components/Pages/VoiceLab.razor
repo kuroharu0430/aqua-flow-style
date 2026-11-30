@@ -140,11 +140,12 @@
         {
             <div>
                 @intent.Type |
-                Targets=@string.Join(",", intent.TargetIds) |
+                Rows=@string.Join(",", intent.Rows) |
+                Column=@intent.Column |
                 Value=@intent.Value |
                 Confidence=@intent.Confidence |
                 Reason=@intent.Reason
-             </div>
+            </div>
         }
     </div>
 }
@@ -292,9 +293,12 @@
     #region Intent Excute
     private void ApplySet(Intent intent)
     {
-        foreach (var targetId in intent.TargetIds)
+        foreach (var row in intent.Rows)
         {
-            var operable = OperationContext.FindOperable(targetId);
+            var operable =
+                OperationContext.FindOperable(
+                    row,
+                    intent.Column);
 
             if (operable is null)
                 continue;

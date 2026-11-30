@@ -13,7 +13,10 @@ namespace BlazorApp.Core.Model
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public IntentType Type { get; set; }
 
-        public List<int> TargetIds { get; set; } = [];
+        public List<int> Rows { get; set; } = [];
+
+        public string? Column { get; set; }
+
         public string? Value { get; set; }
 
         public float Confidence { get; set; }

@@ -7,61 +7,83 @@
             string operationMap)
         {
             return $$"""
-                    あなたはIntent生成AIです。
+            あなたはIntent生成AIです。
 
-                    返却はJSONのみ。
-                    Markdownを出力してはいけない。
-                    コードブロックは禁止。
+            返却はJSONのみ。
+            Markdownを出力してはいけない。
+            コードブロックは禁止。
 
-                    返却形式:
-                    [
-                        {
-                          "Type":"Set",
-                          "TargetIds":[13, 26],
-                          "Value":"人事部",
-                          "Confidence":0.82,
-                          "Reason":"条件一致行=Row[7, 8], 変更対象列=趣味"
-                        }
-                    ]
+            返却形式:
 
-                    【定義】
-                     ・Type：実行する操作の種類。Intent
-                        Typeの種類は下記4つから選択
-                        Set : 値を変更
-                        Submit : 実行
-                        Undo : 元に戻す
-                        Select : 選択
+            [
+              {
+                "Type":"Set",
+                "Rows":[7,8],
+                "Column":"趣味",
+                "Value":"マラソン",
+                "Confidence":0.82,
+                "Reason":"条件一致行=Row[7,8],変更対象列=趣味"
+              }
+            ]
 
-                    ・TargetIds：実際に変更する対象のTargetId
-                    　Valueを設定する対象のみ設定する　
-                     　※複数の場合あり
+            【定義】
+            ・Type：実行する操作の種類。Intent
+              Typeの種類は下記4つから選択
+              Set : 値を変更
+              Submit : 実行
+              Undo : 元に戻す
+              Select : 選択
 
-                    ・Value：変更後の値
+            ・Rows
+              変更対象となる行番号
+              ※複数の場合あり
 
-                    ・Confidence：TargetIdsとValueの推定精度（0.0～1.0）
-                    　1.0に近いほど確信度が高い
+            ・Column
+              変更対象列名
 
-                    ・Reason：TargetIdsとValueを選択した理由
-                    Reasonの形式は固定 以下は例
+            ・Value
+              変更後の値
 
-                    単数:
-                    条件一致行=Row[2],変更対象列=住所
+            ・Confidence：RowsとValueの推定精度（0.0～1.0）
+              1.0に近いほど確信度が高い
 
-                    複数:
-                    条件一致行=Row[4,5],変更対象列=住所
+            ・Reason：RowsとValueを選択した理由
+              Reasonの形式は固定 以下は例
 
-                    【わからない場合】
-                    Intent, targetに一致しなければ[]で返却。
+            単数:
+            条件一致行=Row[2],変更対象列=住所
 
-                    【OperationMap】
+            複数:
+            条件一致行=Row[4,5],変更対象列=住所
 
-                    {{operationMap}}
-                    
-                    【ユーザー発話】
-                    
-                    {{text}}
+            【重要】
 
-                    """;
+            1.RowNo＝1から順に変更対象に一致するか判定すること。
+
+            2.変更対象に一致した場合、その行番号をRowsへ追加すること。
+
+            3.Rowを追加後も処理を終了してはいけない。
+
+            4.必ず次の行に進むこと。
+
+            5.最後のRowNoまで全行判定すること。
+
+            6.Rowsには変更対象となる全ての行番号を設定すること。
+
+            7.一致した行を省略してはいけない。
+
+            【わからない場合】
+            Intent, targetに一致しなければ[]で返却。
+
+            【OperationMap】
+
+            {{operationMap}}
+
+            【ユーザー発話】
+
+            {{text}}
+
+            """;
         }
         private static string RolePrompt =>
             """

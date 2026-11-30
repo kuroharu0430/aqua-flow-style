@@ -33,6 +33,20 @@ namespace BlazorApp.Core.Model
             return operable;
         }
 
+        public IAIOperable? FindOperable(int rowNo, string column)
+        {
+            return Scopes
+                .SelectMany(x => x.Operables)
+                .FirstOrDefault(x =>
+                {
+                    var info =
+                        (OperationInfo)x.CreateOperationInfo();
+
+                    return info.RowNo == rowNo
+                        && info.DisplayName == column;
+                });
+        }
+
         public string CreateOperationMap()
         {
             _operableMap.Clear();
@@ -67,6 +81,8 @@ namespace BlazorApp.Core.Model
 
             foreach (var row in rows)
             {
+                rowIndex++;
+
                 sb.AppendLine($"[Row={rowIndex}]");
 
                 foreach (var item in row)
@@ -76,12 +92,11 @@ namespace BlazorApp.Core.Model
                     _operableMap[id] = item.Operable;
 
                     sb.AppendLine(
-                        $"{item.Info.DisplayName}={item.Info.Value} [TargetId={id}]");
+                        $"{item.Info.DisplayName}={item.Info.Value}");
                 }
 
                 sb.AppendLine();
 
-                rowIndex++;
             }
 
             return sb.ToString();
