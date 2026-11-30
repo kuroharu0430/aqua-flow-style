@@ -17,10 +17,10 @@
                     [
                         {
                           "Type":"Set",
-                          "TargetIds":[13],
+                          "TargetIds":[13, 26],
                           "Value":"人事部",
                           "Confidence":0.82,
-                          "Reason":"山田の部署列を変更対象として選択"
+                          "Reason":"条件一致行=Row[7, 8], 変更対象列=趣味"
                         }
                     ]
 
@@ -42,16 +42,16 @@
                     　1.0に近いほど確信度が高い
 
                     ・Reason：TargetIdsとValueを選択した理由
+                    Reasonの形式は固定 以下は例
+
+                    単数:
+                    条件一致行=Row[2],変更対象列=住所
+
+                    複数:
+                    条件一致行=Row[4,5],変更対象列=住所
 
                     【わからない場合】
                     Intent, targetに一致しなければ[]で返却。
-
-                    【確認作業】
-                    ・Intent生成後に見直しを行うこと
-
-                    ・Reasonの内容がOperationMapと一致するか確認すること
-
-                    ・一致しない場合はReasonとTargetIdsを修正すること
 
                     【OperationMap】
 

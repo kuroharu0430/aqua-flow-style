@@ -63,39 +63,25 @@ namespace BlazorApp.Core.Model
 
             var sb = new StringBuilder();
 
-            // Header
-            var headerRow = rows.First();
-
-            sb.Append("| [Header] | ");
-            sb.Append(string.Join(" | ",
-                headerRow.Select(x => x.Info.DisplayName)));
-            sb.AppendLine(" |");
-
-            sb.Append("| --- | ");
-            sb.Append(string.Join(" | ",
-                headerRow.Select(_ => "---")));
-            sb.AppendLine(" |");
-
-            // Data
-            int rowNo = 0;
+            int rowIndex = 0;
 
             foreach (var row in rows)
             {
-                sb.Append($"| [行番号={rowNo}] | ");
+                sb.AppendLine($"[Row={rowIndex}]");
 
-                sb.Append(string.Join(" | ",
-                    row.Select(x =>
-                    {
-                        var id = targetId++;
+                foreach (var item in row)
+                {
+                    var id = targetId++;
 
-                        _operableMap[id] = x.Operable;
+                    _operableMap[id] = item.Operable;
 
-                        return $"{x.Info.Value} [TargetId={id}]";
-                    })));
+                    sb.AppendLine(
+                        $"{item.Info.DisplayName}={item.Info.Value} [TargetId={id}]");
+                }
 
-                sb.AppendLine(" |");
+                sb.AppendLine();
 
-                rowNo++;
+                rowIndex++;
             }
 
             return sb.ToString();
