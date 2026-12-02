@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using BlazorApp.Core.Enum;
 
 namespace BlazorApp.Service;
 
@@ -16,14 +17,31 @@ public class IntentService
         _apiKey = config["OpenAI:ApiKey"]!;
     }
 
+
     public async Task<List<Intent>> ParseAsync(
         string text,
         string operationMap)
     {
-        var prompt =
-            IntentParser.BuildPrompt(
+        var intentJson =
+            await ExecuteAsync(
+                PromptType.ParseIntent,
                 text,
                 operationMap);
+
+        //intentJson =
+        //    await ExecuteAsync(
+        //        PromptType.ResolveRows,
+        //        intentJson,
+        //        operationMap);
+
+        return DeserializeIntent(
+            intentJson);
+    }
+
+    private async Task<string> ExecuteAsync(PromptType promptType, string input, string operationMap)
+    {
+        var prompt =
+            IntentParser.BuildPrompt(input, operationMap, promptType);
 
         using var request =
             new HttpRequestMessage(
@@ -37,14 +55,14 @@ public class IntentService
 
         var body = new
         {
-            model = "gpt-4o-mini",
+            model = "gpt-4o",
             messages = new object[]
             {
-                new
-                {
-                    role = "user",
-                    content = prompt
-                }
+            new
+            {
+                role = "user",
+                content = prompt
+            }
             },
             temperature = 0
         };
@@ -66,20 +84,28 @@ public class IntentService
         using var doc =
             JsonDocument.Parse(json);
 
-        var content =
-            doc.RootElement
-                .GetProperty("choices")[0]
-                .GetProperty("message")
-                .GetProperty("content")
-                .GetString();
+        var content = doc.RootElement
+            .GetProperty("choices")[0]
+            .GetProperty("message")
+            .GetProperty("content")
+            .GetString()
+            ?? "";
 
-        if (string.IsNullOrWhiteSpace(content))
+        return NormalizeResponse(content);
+    }
+
+    private List<Intent> DeserializeIntent(
+    string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
             return [];
+        }
 
         try
         {
             return JsonSerializer.Deserialize<List<Intent>>(
-                content,
+                json,
                 new JsonSerializerOptions
                 {
                     PropertyNameCaseInsensitive = true
@@ -89,8 +115,22 @@ public class IntentService
         catch (Exception ex)
         {
             throw new InvalidOperationException(
-                $"Intent Parse Failed.\n{content}",
+                $"Intent Parse Failed.\n{json}",
                 ex);
         }
+    }
+
+    private static string NormalizeResponse(
+    string response)
+    {
+        if (string.IsNullOrWhiteSpace(response))
+        {
+            return "";
+        }
+
+        return response
+            .Replace("```json", "")
+            .Replace("```", "")
+            .Trim();
     }
 }
