@@ -104,6 +104,11 @@ public class IntentService
 
         try
         {
+            // AIがReasonなどに改行を混ぜてきても落ちないようにする
+            json = json.Replace("\r\n", " ")
+                       .Replace("\n", " ")
+                       .Replace("\r", " ");
+
             return JsonSerializer.Deserialize<List<Intent>>(
                 json,
                 new JsonSerializerOptions

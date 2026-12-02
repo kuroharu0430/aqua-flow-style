@@ -16,6 +16,18 @@
 @using Service
 @using ViewModel
 
+
+<button class="button small undo" title="巻き戻しctrl+Z"
+        @onmousedown="() => UndoManager.Undo()" disabled="@(!UndoManager.CanUndo)">
+    <i class="fas fa-undo"></i>
+</button>
+
+<button class="button small redo" title="やり直しctrl+shift+Z"
+        @onmousedown="() => UndoManager.Redo()" disabled="@(!UndoManager.CanRedo)">
+    <i class="fas fa-redo"></i>
+</button>
+
+
 <CascadingValue Value="OperationContext">
 
     <h3>Voice Lab</h3>
@@ -25,24 +37,25 @@
     <button @onclick="StartRecording">録音開始</button>
     <button @onclick="StopRecording">録音停止</button>
 
- @*    <AIInteractionScope DisplayName="個人情報">
+    <AIInteractionScope DisplayName="個人情報">
         <p>個人情報</p>
         <TrackingScope ViewModel="Person" OnChanged="OnPersonChanged">
             <div class="person-form">
                 <div class="form-row">
                     <label for="person-name">名前</label>
-                    <TextBox DisplayName="名前" Control="NameControl" @bind-Value="Person.Name" />
+                    <TextBox DisplayName="名前" @bind-Value="Person.Name" />
                 </div>
                 <div class="form-row">
                     <label for="person-address">住所</label>
-                    <TextBox DisplayName="住所" Control="AddressControl" @bind-Value="Person.Address" />
+                    <TextBox DisplayName="住所" @bind-Value="Person.Address" />
                 </div>
             </div>
         </TrackingScope>
-    </AIInteractionScope> *@
+    </AIInteractionScope>
+    
 
     <AIInteractionScope DisplayName="個人情報一覧">
-
+        <p>個人情報一覧</p>
         <table class="table">
             <thead>
                 <tr>
@@ -58,69 +71,74 @@
             </thead>
 
             <tbody>
-                @{
-                    var rowNo = 1;
-                }
-                @foreach (var row in PersonList)
+                @foreach (var item in PersonList.Select((row, index) => new
                 {
-                    <tr>
-                        <td>
-                            <CheckBox DisplayName="完了"
-                                      @bind-Value="row.IsDone"
-                                      RowNo="rowNo"
-                                      ColNo="1" />
-                        </td>
+                    Row = row,
+                    RowNo = index + 1
+                }))
+                {
+                    <TrackingScope ViewModel="item.Row"
+                                   OnChanged="OnPersonChanged">
 
-                        <td>
-                            <TextBox DisplayName="名前"
-                                     @bind-Value="row.Name"
-                                     RowNo="rowNo"
-                                     ColNo="2" />
-                        </td>
+                        <tr>
+                            <td>
+                                <CheckBox DisplayName="完了"
+                                          @bind-Value="item.Row.IsDone"
+                                          RowNo="item.RowNo"
+                                          ColNo="1" />
+                            </td>
 
-                        <td>
-                            <TextBox DisplayName="住所"
-                                     @bind-Value="row.Address"
-                                     RowNo="rowNo"
-                                     ColNo="4" />
-                        </td>
+                            <td>
+                                <TextBox DisplayName="名前"
+                                         @bind-Value="item.Row.Name"
+                                         RowNo="item.RowNo"
+                                         ColNo="2" />
+                            </td>
 
-                        <td>
-                            <TextBox DisplayName="会社"
-                                     @bind-Value="row.Company"
-                                     RowNo="rowNo"
-                                     ColNo="5" />
-                        </td>
+                            <td>
+                                <TextBox DisplayName="住所"
+                                         @bind-Value="item.Row.Address"
+                                         RowNo="item.RowNo"
+                                         ColNo="4" />
+                            </td>
 
-                        <td>
-                            <TextBox DisplayName="部署"
-                                     @bind-Value="row.Department"
-                                     RowNo="rowNo"
-                                     ColNo="6" />
-                        </td>
+                            <td>
+                                <TextBox DisplayName="会社"
+                                         @bind-Value="item.Row.Company"
+                                         RowNo="item.RowNo"
+                                         ColNo="5" />
+                            </td>
 
-                        <td>
-                            <TextBox DisplayName="趣味"
-                                     @bind-Value="row.Hobby"
-                                     RowNo="rowNo"
-                                     ColNo="7" />
-                        </td>
+                            <td>
+                                <TextBox DisplayName="部署"
+                                         @bind-Value="item.Row.Department"
+                                         RowNo="item.RowNo"
+                                         ColNo="6" />
+                            </td>
 
-                        <td>
-                            <TextBox DisplayName="メール"
-                                     @bind-Value="row.Email"
-                                     RowNo="rowNo"
-                                     ColNo="8" />
-                        </td>
+                            <td>
+                                <TextBox DisplayName="趣味"
+                                         @bind-Value="item.Row.Hobby"
+                                         RowNo="item.RowNo"
+                                         ColNo="7" />
+                            </td>
 
-                        <td>
-                            <TextBox DisplayName="メモ"
-                                     @bind-Value="row.Memo"
-                                     RowNo="rowNo"
-                                     ColNo="9" />
-                        </td>
-                    </tr>
-                    rowNo++;
+                            <td>
+                                <TextBox DisplayName="メール"
+                                         @bind-Value="item.Row.Email"
+                                         RowNo="item.RowNo"
+                                         ColNo="8" />
+                            </td>
+
+                            <td>
+                                <TextBox DisplayName="メモ"
+                                         @bind-Value="item.Row.Memo"
+                                         RowNo="item.RowNo"
+                                         ColNo="9" />
+                            </td>
+                        </tr>
+
+                    </TrackingScope>
                 }
             </tbody>
         </table>
@@ -211,7 +229,6 @@
     {
         status = "録音停止 → 保存中…";
         await JS.InvokeVoidAsync("voiceRecord.stop");
-
 
         // AI文字起こし
         var text = await STT.TranscribeAsync(chunks);
