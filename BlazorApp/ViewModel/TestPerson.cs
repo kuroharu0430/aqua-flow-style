@@ -42,9 +42,17 @@ namespace BlazorApp.ViewModel
         }
         public void CopyFrom(TestPerson other)
         {
+            IsDone = other.IsDone;
             Name = other.Name;
             Age = other.Age;
             Address = other.Address;
+            Company = other.Company;
+            Department = other.Department;
+            Hobby = other.Hobby;
+            Email = other.Email;
+            Birthday = other.Birthday;
+            Memo = other.Memo;
+
             LayoutStatus = other.LayoutStatus;
         }
 

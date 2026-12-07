@@ -23,7 +23,26 @@ namespace BlazorApp.Core.Model
 
         public string RawText { get; set; } = "";
 
-        public string? Reason { get; set; }
+        public ReasonInfo? Reason { get; set; }
+    }
+
+
+    public sealed class ReasonInfo
+    {
+        public List<ConditionInfo> Conditions { get; set; } = [];
+
+        public string Expression { get; set; } = "";
+
+        public List<int> ResultRows { get; set; } = [];
+    }
+
+    public sealed class ConditionInfo
+    {
+        public string Id { get; set; } = "";
+
+        public string Condition { get; set; } = "";
+
+        public List<int> Rows { get; set; } = [];
     }
 
     public enum IntentType

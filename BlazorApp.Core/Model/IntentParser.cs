@@ -16,22 +16,33 @@ namespace BlazorApp.Core.Model
                             Markdownを出力してはいけない。
                             コードブロックは禁止。
 
-                            返却形式例:
+                            【Step1作業内容】
+                            
+                            Intent出力形式例:
 
                             [
                               {
                                 "Type":"Set",
-                                "Rows":[1, 7.8],
                                 "Column":"趣味",
                                 "Value":"マラソン",
                                 "Confidence":0.82,
-                                "Reason":"Condition1=部署=開発部;Rows1=[2,6,7];
-                                          Operator=OR;
-                                          Condition2=会社=関西システム;Rows2=[5,6];
-                                          ResultRows=[2,5,6,7]"                          
+                                "Reason":
+                                {
+                                  "Conditions":
+                                  [
+                                    {
+                                      "Id":"C1",
+                                      "Condition":"部署=開発部"
+                                    },
+                                    {
+                                      "Id":"C2",
+                                      "Condition":"会社=関西システム"
+                                    }
+                                  ],
+                                  "Expression":"C1 OR C2"
                                 }
+                              }
                             ]
-
                             【定義】
                             ・Type：実行する操作の種類。Intent
                               Typeの種類は下記4つから選択
@@ -39,10 +50,6 @@ namespace BlazorApp.Core.Model
                               Submit : 実行
                               Undo : 元に戻す
                               Select : 選択
-
-                            ・Rows
-                               Rowsは条件に一致する全ての行番号を列挙すること。
-                               最初に一致した行のみを返してはいけない。
 
                             ・Column
                               変更対象列名
@@ -68,36 +75,43 @@ namespace BlazorApp.Core.Model
 
                             {{text}}
 
-                            【最終確認】
-                            ・Rows確認
-               
-                            各Conditionごとに以下を実施すること。
+                            【Step2作業内容】
 
-                            1. 各Conditionが全Rowについて条件を満たすか判定すること
-                               例:
-                               Row1=○
-                               Row2=×
-                               Row3=○
+                            Conditions内の各Conditionについて
+                            OperationMapの全Rowを確認し、
+                            条件に一致するRowsを追加すること。
+                            Rowsを特定できなかった場合、Rowsは[]で出力すること
 
-                            2. 判定結果から各Rowsを再計算すること
 
-                            3. Rowsの判定結果に差異がある場合はRowsを修正すること
+                            出力例
 
-                            ・ResultRows確認
-                            Rows1～RowsNにOperatorを適用し、
-                            ResultRowsを計算すること。
-                            その際計算しやすいように下記のフォーマットに変更してから計算すること
-
-                            Rows1=[4]
-                            OR
-                            Rows2=[5,6]
-                            OR
-                            Rows3=[2,6,7]
-
-                            ResultRowsとRowsが一致しない場合は、
-                            Rowsを修正すること。
-
-                            最終確認後にJSONを出力すること。
+                            [
+                                {
+                                  "Type":"Set",
+                                  "Column":"趣味",
+                                  "Value":"マラソン",
+                                  "Confidence":0.82,
+                                  "Reason":
+                                  {
+                                    "Conditions":
+                                    [
+                                      {
+                                        "Id":"C1",
+                                        "Condition":"部署=開発部",
+                                        "Rows":[1,2,3]
+                                      },
+                                      {
+                                        "Id":"C2",
+                                        "Condition":"会社=関西システム",
+                                        "Rows":[3,5]
+                                      }
+                                    ],
+                                    "Expression":"C1 OR C2"
+                                  }
+                                }
+                            ]
+                            Conditions以外の項目は変更してはいけない。
+                            Expressionは変更してはいけない。
                             """;
                 case PromptType.ResolveRows:
                     return $$"""
