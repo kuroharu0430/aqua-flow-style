@@ -36,8 +36,8 @@
 
     <button @onclick="StartRecording">録音開始</button>
     <button @onclick="StopRecording">録音停止</button>
-
-    <AIInteractionScope DisplayName="個人情報">
+    
+    @*     <AIInteractionScope DisplayName="個人情報">
         <p>個人情報</p>
         <TrackingScope ViewModel="Person" OnChanged="OnPersonChanged">
             <div class="person-form">
@@ -52,93 +52,102 @@
             </div>
         </TrackingScope>
     </AIInteractionScope>
-    
+ *@     
 
     <AIInteractionScope DisplayName="個人情報一覧">
         <p>個人情報一覧</p>
         <table class="table">
             <thead>
                 <tr>
+                    <th>RowNo</th>
                     <th>完了</th>
                     <th>名前</th>
+                    <th>年齢</th>
                     <th>住所</th>
                     <th>会社</th>
                     <th>部署</th>
                     <th>趣味</th>
                     <th>メール</th>
-                    <th>メモ</th>
                 </tr>
             </thead>
-
             <tbody>
-                @foreach (var item in PersonList.Select((row, index) => new
+                @for (var i = 0; i < PersonList.Count; i++)
                 {
-                    Row = row,
-                    RowNo = index + 1
-                }))
-                {
-                    <TrackingScope ViewModel="item.Row"
-                                   OnChanged="OnPersonChanged">
+                    var row = PersonList[i];
+                    var rowNo = i + 1;
+                    <tr>
+                        @* NOTE:
+                    tbody配下にTrackingScopeを直接配置するとRenderTree/DOM構造が崩れ、
+                    Undo・Trackingが正常に動作しない場合がある。 *@
+                        <TrackingScope ViewModel="row"
+                                       OnChanged="OnPersonChanged">
 
-                        <tr>
+                            <td>@rowNo</td>
+
                             <td>
                                 <CheckBox DisplayName="完了"
-                                          @bind-Value="item.Row.IsDone"
-                                          RowNo="item.RowNo"
+                                          @bind-Value="row.IsDone"
+                                          RowNo="rowNo"
                                           ColNo="1" />
                             </td>
-
                             <td>
-                                <TextBox DisplayName="名前"
-                                         @bind-Value="item.Row.Name"
-                                         RowNo="item.RowNo"
+                                <TextBox TValue="string"
+                                         DisplayName="名前"
+                                         @bind-Value="row.Name"
+                                         RowNo="@rowNo"
                                          ColNo="2" />
                             </td>
 
                             <td>
-                                <TextBox DisplayName="住所"
-                                         @bind-Value="item.Row.Address"
-                                         RowNo="item.RowNo"
+                                <TextBox TValue="int"
+                                         DisplayName="年齢"
+                                         Unit="歳"
+                                         @bind-Value="row.Age"
+                                         RowNo="@rowNo"
+                                         ColNo="3" />
+                            </td>
+
+                            <td>
+                                <TextBox TValue="string"
+                                         DisplayName="住所"
+                                         @bind-Value="row.Address"
+                                         RowNo="@rowNo"
                                          ColNo="4" />
                             </td>
 
                             <td>
-                                <TextBox DisplayName="会社"
-                                         @bind-Value="item.Row.Company"
-                                         RowNo="item.RowNo"
+                                <TextBox TValue="string"
+                                         DisplayName="会社"
+                                         @bind-Value="row.Company"
+                                         RowNo="@rowNo"
                                          ColNo="5" />
                             </td>
 
                             <td>
-                                <TextBox DisplayName="部署"
-                                         @bind-Value="item.Row.Department"
-                                         RowNo="item.RowNo"
+                                <TextBox TValue="string"
+                                         DisplayName="部署"
+                                         @bind-Value="row.Department"
+                                         RowNo="@rowNo"
                                          ColNo="6" />
                             </td>
 
                             <td>
-                                <TextBox DisplayName="趣味"
-                                         @bind-Value="item.Row.Hobby"
-                                         RowNo="item.RowNo"
+                                <TextBox TValue="DateTime"
+                                         DisplayName="誕生日"
+                                         @bind-Value="row.Birthday"
+                                         RowNo="@rowNo"
                                          ColNo="7" />
                             </td>
 
                             <td>
-                                <TextBox DisplayName="メール"
-                                         @bind-Value="item.Row.Email"
-                                         RowNo="item.RowNo"
+                                <TextBox TValue="string"
+                                         DisplayName="メール"
+                                         @bind-Value="row.Email"
+                                         RowNo="@rowNo"
                                          ColNo="8" />
                             </td>
-
-                            <td>
-                                <TextBox DisplayName="メモ"
-                                         @bind-Value="item.Row.Memo"
-                                         RowNo="item.RowNo"
-                                         ColNo="9" />
-                            </td>
-                        </tr>
-
-                    </TrackingScope>
+                        </TrackingScope>
+                    </tr>
                 }
             </tbody>
         </table>
@@ -204,6 +213,10 @@
 
             // Prevの初期値代入
             Person.Prev = Person.DeepCopy();
+            foreach (var person in PersonList)
+            {
+                person.Prev = person.DeepCopy();
+            }
         }
     }
 
@@ -253,6 +266,10 @@
         }
         // ★ ここで Map を作る
         var operationMap = OperationContext.CreateOperationMap();
+#if DEBUG
+Console.WriteLine(
+    OperationContext.CreateOperationMap());
+#endif
 
         // ★ Intent を作る
         IntentList = await IntentService.ParseAsync(userText, operationMap);

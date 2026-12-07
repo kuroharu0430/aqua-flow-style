@@ -1,5 +1,5 @@
 ﻿using BlazorApp.Core.Model.SnapShots;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 
 namespace BlazorApp.Service
 {

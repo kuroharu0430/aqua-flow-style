@@ -1,4 +1,4 @@
-﻿using BlazorApp.Core.Enum;
+﻿using BlazorApp.Core.Enums;
 
 namespace BlazorApp.Core.Model
 {

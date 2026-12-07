@@ -6,7 +6,7 @@ using BlazorApp.Core.Model;
 using BlazorApp.ViewModel;
 using static BlazorApp.Components.ShapeTemplatPanel;
 using BlazorApp.Service;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 using BlazorApp.Core.Service;
 using BlazorApp.Core.Model.SnapShots;
 using BlazorApp.EntityFramework.Models;

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using BlazorApp.ViewModel;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 using BlazorApp.EntityFramework.Context;
 using Microsoft.EntityFrameworkCore;
 using BlazorApp.EntityFramework.Models;

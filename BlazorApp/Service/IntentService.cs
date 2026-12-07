@@ -2,7 +2,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 
 namespace BlazorApp.Service;
 

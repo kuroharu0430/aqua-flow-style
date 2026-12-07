@@ -1,4 +1,4 @@
-﻿namespace BlazorApp.Core.Enum
+﻿namespace BlazorApp.Core.Enums
 {
     public enum LayoutStatus
     {

@@ -3,7 +3,7 @@ using BlazorApp.Core.Model;
 using BlazorApp.Service;
 using BlazorApp._state;
 using BlazorApp.ViewModel;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 using BlazorApp3.Client.Pages;
 using BlazorApp.Session;
 using Microsoft.AspNetCore.Mvc;

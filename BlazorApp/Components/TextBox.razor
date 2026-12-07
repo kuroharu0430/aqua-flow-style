@@ -1,19 +1,27 @@
-﻿@using BlazorApp.Core.Component
+﻿@typeparam TValue
+
+@using BlazorApp.Core.Component
 @using BlazorApp.Core.Model
 @using ViewModel
+@using BlazorApp.Core.Utility
 @implements IAIOperable
 
 <input id=""
        type="text"
        value="@Value"
-       @onchange="OnChange"
- />
+       @onchange="OnChange" />
+
+@if (!string.IsNullOrWhiteSpace(Unit))
+{
+    <span class="textbox-unit">@Unit</span>
+}
 
 @code {
     [CascadingParameter] TrackingScope<TestPerson>? Scope { get; set; } = null;
     [CascadingParameter] AIInteractionScope? AIScope { get; set; } = null;
-    [Parameter] public string Value { get; set; } = string.Empty;
-    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public string Unit { get; set; } = string.Empty;
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
 
     [Parameter] public int? RowNo { get; set; } = null;
     [Parameter] public int? ColNo { get; set; } = null;
@@ -23,18 +31,27 @@
     {
         AIScope?.Register(this);
     }
+
+    protected override void OnParametersSet()
+    {
+        Console.WriteLine(
+            $"{DisplayName} RowNo={RowNo}");
+    }
     #endregion
 
     private async Task OnChange(ChangeEventArgs e)
     {
-        var newValue = e.Value?.ToString() ?? "";
+        var newValue = e.Value?.ToString();
 
-        // TrackingScope があるときだけ世界線を記録
         if (Scope is not null)
         {
-            await Scope.NotifyChangedAsync();    // Tracking
+            await Scope.NotifyChangedAsync();
         }
-        await ValueChanged.InvokeAsync(newValue);
+
+        var value =
+            TypeResolver.Convert<TValue>(newValue);
+
+        await ValueChanged.InvokeAsync(value);
     }
 
     #region IAIOperatabel実装
@@ -45,17 +62,28 @@
 
     public async Task SetValue(object? value)
     {
-        // Setの前に入力可能化のGateが必要
-        // Visible Disabledの状態を確認して、入力可能な場合のみSetする
+        // TODO disabled Visible の場合は、変更通知しないようにする
         if (Scope is not null)
         {
-            await Scope.NotifyChangedAsync();    // Tracking
+            await Scope.NotifyChangedAsync();
         }
 
-        // ValueをSet
-        Value = value?.ToString() ?? "";
+        TValue? converted;
 
-        await ValueChanged.InvokeAsync(Value);
+        if (value is TValue t)
+        {
+            converted = t;
+        }
+        else
+        {
+            converted =
+                TypeResolver.Convert<TValue>(
+                    value?.ToString());
+        }
+
+        Value = converted;
+
+        await ValueChanged.InvokeAsync(converted);
     }
 
     public object CreateOperationInfo()
@@ -72,5 +100,7 @@
             Description = string.Empty
         };
     }
+
+
     #endregion
 }

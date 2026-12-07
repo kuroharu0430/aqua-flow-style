@@ -1,4 +1,4 @@
-﻿using BlazorApp.Core.Enum;
+﻿using BlazorApp.Core.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;

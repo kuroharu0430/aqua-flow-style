@@ -1,5 +1,5 @@
 ﻿using BlazorApp.Core.Model;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 using BlazorApp.Session;
 using BlazorApp.Service;
 using BlazorApp.ViewModel;

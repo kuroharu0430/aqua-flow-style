@@ -1,4 +1,4 @@
-﻿using BlazorApp.Core.Enum;
+﻿using BlazorApp.Core.Enums;
 using BlazorApp.EntityFramework.Enums;
 using BlazorApp.EntityFramework.Models;
 using Microsoft.EntityFrameworkCore;

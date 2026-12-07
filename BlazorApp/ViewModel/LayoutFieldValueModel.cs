@@ -1,5 +1,5 @@
 ﻿using BlazorApp.EntityFramework.Models;
-using BlazorApp.Core.Enum;
+using BlazorApp.Core.Enums;
 using BlazorApp.Core.Model;
 using BlazorApp.EntityFramework.Enums;
 

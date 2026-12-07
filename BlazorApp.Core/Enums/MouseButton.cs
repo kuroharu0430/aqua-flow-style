@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BlazorApp.Core.Enum
+namespace BlazorApp.Core.Enums
 {
     public enum MouseButton
     {

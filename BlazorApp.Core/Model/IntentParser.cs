@@ -1,4 +1,4 @@
-﻿using BlazorApp.Core.Enum;
+﻿using BlazorApp.Core.Enums;
 
 namespace BlazorApp.Core.Model
 {
@@ -69,9 +69,21 @@ namespace BlazorApp.Core.Model
                             {{text}}
 
                             【最終確認】
+                            ・Rows確認
+               
+                            各Conditionごとに以下を実施すること。
 
-                            JSON出力直前に1回だけ実施すること。
+                            1. 各Conditionが全Rowについて条件を満たすか判定すること
+                               例:
+                               Row1=○
+                               Row2=×
+                               Row3=○
 
+                            2. 判定結果から各Rowsを再計算すること
+
+                            3. Rowsの判定結果に差異がある場合はRowsを修正すること
+
+                            ・ResultRows確認
                             Rows1～RowsNにOperatorを適用し、
                             ResultRowsを計算すること。
                             その際計算しやすいように下記のフォーマットに変更してから計算すること

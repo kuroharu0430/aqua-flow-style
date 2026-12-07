@@ -1,4 +1,4 @@
-﻿using BlazorApp.Core.Enum;
+﻿using BlazorApp.Core.Enums;
 using BlazorApp.Core.Model;
 using BlazorApp.Core.Model.SnapShots;
 using BlazorApp.Model.SnapShot;
@@ -28,13 +28,18 @@ namespace BlazorApp.ViewModel
         {
             return new TestPerson
             {
-                Name = this.Name,
-                Age = this.Age,
-                Address = this.Address,
-                LayoutStatus = this.LayoutStatus
+                IsDone = IsDone,
+                Name = Name,
+                Age = Age,
+                Address = Address,
+                Company = Company,
+                Department = Department,
+                Hobby = Hobby,
+                Email = Email,
+                Birthday = Birthday,
+                Memo = Memo
             };
         }
-
         public void CopyFrom(TestPerson other)
         {
             Name = other.Name;
