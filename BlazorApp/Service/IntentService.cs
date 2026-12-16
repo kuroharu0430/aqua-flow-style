@@ -1,8 +1,12 @@
-﻿using BlazorApp.Core.Model;
+﻿using BlazorApp.Core.Enums;
+using BlazorApp.Core.Model;
+using BlazorApp.Core.Utility;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using BlazorApp.Core.Enums;
+using System.Text.Json.Nodes;
 
 namespace BlazorApp.Service;
 
@@ -28,14 +32,7 @@ public class IntentService
                 text,
                 operationMap);
 
-        //intentJson =
-        //    await ExecuteAsync(
-        //        PromptType.ResolveRows,
-        //        intentJson,
-        //        operationMap);
-
-        return DeserializeIntent(
-            intentJson);
+        return DeserializeIntent(intentJson);
     }
 
     private async Task<string> ExecuteAsync(PromptType promptType, string input, string operationMap)
@@ -56,6 +53,7 @@ public class IntentService
         var body = new
         {
             model = "gpt-4o",
+            //model = "o4-mini",
             messages = new object[]
             {
             new

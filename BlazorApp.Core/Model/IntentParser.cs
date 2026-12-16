@@ -21,27 +21,29 @@ namespace BlazorApp.Core.Model
                             Intent出力形式例:
 
                             [
-                              {
-                                "Type":"Set",
-                                "Column":"趣味",
-                                "Value":"マラソン",
-                                "Confidence":0.82,
-                                "Reason":
                                 {
-                                  "Conditions":
-                                  [
-                                    {
-                                      "Id":"C1",
-                                      "Condition":"部署=開発部"
-                                    },
-                                    {
-                                      "Id":"C2",
-                                      "Condition":"会社=関西システム"
-                                    }
-                                  ],
-                                  "Expression":"C1 OR C2"
-                                }
-                              }
+                                  "Type":"Set",
+                                  "SetColumn":"趣味",
+                                  "SetValue":"マラソン",
+                                  "Confidence":0.82,
+                                  "Reason":{
+                                    "Conditions":[
+                                        {
+                                            "Id":"C1",
+                                            "Column":"名前",
+                                            "Operator":"LIKE",
+                                            "Value":"田中%"
+                                        },
+                                        {
+                                          "Id": "C2",
+                                          "Column": "年齢",
+                                          "Operator": "<",
+                                          "Value": "40"
+                                        }
+                                    ],
+                                    "Expression":"C1 OR C2"
+                                  }
+                                }                           
                             ]
                             【定義】
                             ・Type：実行する操作の種類。Intent
@@ -51,19 +53,31 @@ namespace BlazorApp.Core.Model
                               Undo : 元に戻す
                               Select : 選択
 
+                            ・SetColumn
+                              Rowsを選択するための条件一覧
+
+                            ・SetValue
+                              設定する値
+
+                            ・Id
+                              Conditionを識別するためのID
+
                             ・Column
-                              変更対象列名
+                              Conditionを評価する対象列名
+
+                            ・Operator
+                              比較演算子
+                              =、!=、>、<、>=、<=、LIKE を使用可能
 
                             ・Value
-                              変更後の値
+                              Conditionと比較する値
 
-                            ・Confidence：RowsとValueの推定精度（0.0～1.0）
-                              1.0に近いほど確信度が高い
-
-                            ・Reason：Rowsを選択した理由
-                            
-                            【わからない場合】
-                            Intent, targetに一致しなければ[]で返却。
+                            ・Expression
+                              Conditionsを結合する論理式
+                              AND、OR、NOT、() を使用可能
+                              
+                            【Intentが判断できない場合】
+                            Intentに一致しなければ[]で返却。
 
                             【OperationMap　Start】
 
@@ -75,97 +89,72 @@ namespace BlazorApp.Core.Model
 
                             {{text}}
 
-                            【Step2作業内容】
-
-                            Conditions内の各Conditionについて
-                            OperationMapの全Rowを確認し、
-                            条件に一致するRowsを追加すること。
-                            Rowsを特定できなかった場合、Rowsは[]で出力すること
-
-
-                            出力例
-
-                            [
-                                {
-                                  "Type":"Set",
-                                  "Column":"趣味",
-                                  "Value":"マラソン",
-                                  "Confidence":0.82,
-                                  "Reason":
-                                  {
-                                    "Conditions":
-                                    [
-                                      {
-                                        "Id":"C1",
-                                        "Condition":"部署=開発部",
-                                        "Rows":[1,2,3]
-                                      },
-                                      {
-                                        "Id":"C2",
-                                        "Condition":"会社=関西システム",
-                                        "Rows":[3,5]
-                                      }
-                                    ],
-                                    "Expression":"C1 OR C2"
-                                  }
-                                }
-                            ]
-                            Conditions以外の項目は変更してはいけない。
-                            Expressionは変更してはいけない。
                             """;
                 case PromptType.ResolveRows:
                     return $$"""
                             【Role】
-                            あなたは対象行特定AIです。
 
+                            あなたは条件一致判定AIです。
+
+                            【禁止事項】
                             返却はJSONのみ。
-                            Markdownを出力してはいけない。
-                            コードブロックは禁止。
+                            Markdown禁止。
+                            コードブロック禁止。
+                            ConditionおよびExpressionは変更・追加・削除してはいけない。
+                            推論は禁止。必ず比較表すること
+                          
+                            出力例
+                            {
+                              "Conditions":[
 
-                            次の形式のIntentJson配列が渡されます。
-                            ※Intentが1件の場合も配列形式で返却すること
+                              ---1件目----
+                                {
+                                  "Id":"C1",
+                                  "Condition":"部署=開発部",
+                                  "Rows":[0,1,1,0,0…]
+                                },
 
-                            [
-                              {
-                                "Type":"Set",
-                                "Rows":[],
-                                "Column":"趣味",
-                                "Value":"マラソン",
-                                "TargetCondition":"営業部の人"
-                              }
-                            ]
+                              ---2件目----
+                                {
+                                  "Id":"C2",
+                                  "Condition":"会社=関西システム",
+                                  "Rows":[0,0,0,1,1…]
+                                }
+                              ],
+                              "Expression":"C1 OR C2"
+                            }
 
-                            あなたの役割はTargetConditionを確認して
-                            TargetConditionに該当するすべてのRowsを取得することです
+                            【作業手順】
 
-                            【制約条件】
+                            1. Conditionsの1件目を取得
 
-                            ・Rows以外の項目は変更してはいけない
+                            2. 新規でRows=[] を作成
 
-                            ・返却形式は渡されたIntentJsonと同じ形式にすること
+                            3. OperationMapのRow1を評価
 
-                            ・Rowsのみ変更可能
+                            4. 一致なら1をRowsの末尾に追加
+                               不一致なら0をRowsの末尾に追加
 
+                            5. Row2を評価
+
+                            6. 一致なら1をRowsの末尾に追加
+                               不一致なら0をRowsの末尾に追加
+
+                            7. 最後のRowまで繰り返す
+
+                            8. 完成したRowsを現在のConditionへ設定
+
+                            9. 2件目へ進み、新たに手順2から繰り返す
+                            　前のConditionからの推論は禁止とする。忘れなさい。
 
                             【OperationMap】
-
+                            
                             {{operationMap}}
-
-                            【IntentJson】
-
+                            
+                            【ReasonJson】
+                            
                             {{text}}
 
-                            
-                            【作業内容】
-                            ※TargetConditionは自然言語で来るので意図を理解すること
-                            
-                            1. OperationMapをRowNo=1からすべての行を検索し、
-                            　TargetConditionの条件に該当する行番号をRowsへ追加すること
-                              すべての行に対してtrue, falseの判定を必ず行うこと
-                            
-                            2. 一致する行が見つかっても処理を終了してはいけない
-                            
-                            3. 必ず最後の行まで確認すること
                             """;
                 case PromptType.ResolveSearch:
                 default:
@@ -174,3 +163,86 @@ namespace BlazorApp.Core.Model
         }
     }
 }
+
+                            //【Step2作業内容】
+
+                            //各ConditionについてOperationMapの全Rowを先頭から最後まで順番に確認すること。
+
+                            //RowごとにConditionを評価し、
+                            //一致なら1、
+                            //不一致なら0
+                            //をRowsに格納すること。
+
+                            //Rowsの要素数はOperationMapのRow数と必ず一致しなければならない。
+
+                            //出力例
+
+                            //[
+                            //    {
+                            //      "Type":"Set",
+                            //      "Column":"趣味",
+                            //      "Value":"マラソン",
+                            //      "Confidence":0.82,
+                            //      "Reason":
+                            //      {
+                            //        "Conditions":
+                            //        [
+                            //          {
+                            //            "Id":"C1",
+                            //            "Condition":"部署=開発部",
+                            //            "Rows":[1,0,1,0,1,1…]
+                            //          },
+                            //          {
+                            //            "Id":"C2",
+                            //            "Condition":"会社=関西システム",
+                            //            "Rows":[1,0,1,1,1,1…]
+                            //          }
+                            //        ],
+                            //        "Expression":"C1 OR C2"
+                            //      }
+                            //    }
+                            //]
+                            //Conditions以外の項目は変更してはいけない。
+                            //Expressionは変更してはいけない。
+                            //最終的なRowsは再確認後の結果を出力すること。
+                            //【Step2作業内容】
+
+                            //各ConditionについてOperationMapの全Rowを先頭から最後まで順番に確認すること。
+
+                            //RowごとにConditionを評価し、
+                            //一致なら1、
+                            //不一致なら0
+                            //をRowsに格納すること。
+
+                            //Rowsの要素数はOperationMapのRow数と必ず一致しなければならない。
+
+                            //出力例
+
+                            //[
+                            //    {
+                            //      "Type":"Set",
+                            //      "Column":"趣味",
+                            //      "Value":"マラソン",
+                            //      "Confidence":0.82,
+                            //      "Reason":
+                            //      {
+                            //        "Conditions":
+                            //        [
+                            //          {
+                            //            "Id":"C1",
+                            //            "Condition":"部署=開発部",
+                            //            "Rows":[1,0,1,0,1,1…]
+                            //          },
+                            //          {
+                            //            "Id":"C2",
+                            //            "Condition":"会社=関西システム",
+                            //            "Rows":[1,0,1,1,1,1…]
+                            //          }
+                            //        ],
+                            //        "Expression":"C1 OR C2"
+                            //      }
+                            //    }
+                            //]
+                            //Conditions以外の項目は変更してはいけない。
+                            //Expressionは変更してはいけない。
+                            //最終的なRowsは再確認後の結果を出力すること。

@@ -34,5 +34,26 @@
                 value,
                 typeof(TValue));
         }
+
+        public static OperationDataType GetDataType<T>()
+        {
+            var type =
+                Nullable.GetUnderlyingType(typeof(T))
+                ?? typeof(T);
+
+            if (type == typeof(DateTime))
+                return OperationDataType.Date;
+
+            if (type == typeof(bool))
+                return OperationDataType.Boolean;
+
+            if (type == typeof(int) ||
+                type == typeof(long) ||
+                type == typeof(decimal) ||
+                type == typeof(double))
+                return OperationDataType.Number;
+
+            return OperationDataType.Text;
+        }
     }
 }

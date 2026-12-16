@@ -77,13 +77,22 @@ namespace BlazorApp.Core.Model
 
             var sb = new StringBuilder();
 
+            // Header
+            var headers =
+                rows.First()
+                    .Select(x => x.Info.DisplayName)
+                    .ToList();
+
+            sb.AppendLine(
+                $"RowNo|{string.Join("|", headers)}");
+
             int rowIndex = 0;
 
             foreach (var row in rows)
             {
                 rowIndex++;
 
-                sb.AppendLine($"[Row={rowIndex}]");
+                var values = new List<string>();
 
                 foreach (var item in row)
                 {
@@ -91,15 +100,27 @@ namespace BlazorApp.Core.Model
 
                     _operableMap[id] = item.Operable;
 
-                    sb.AppendLine(
-                        $"{item.Info.DisplayName}={item.Info.Value}");
+                    var value = $"{item.Info.Value}";
+
+                    values.Add(value);
                 }
 
-                sb.AppendLine();
-
+                sb.AppendLine(
+                    $"{rowIndex}|{string.Join("|", values)}");
             }
 
             return sb.ToString();
         }
+
+        public IReadOnlyList<OperationInfo> CreateOperationInfos()
+        {
+            return Scopes
+                .SelectMany(x => x.Operables)
+                .Select(x => (OperationInfo)x.CreateOperationInfo())
+                .OrderBy(x => x.RowNo)
+                .ThenBy(x => x.ColNo)
+                .ToList();
+        }
     }
+
 }

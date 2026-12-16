@@ -6,13 +6,14 @@
 @inject SpeechToTextService STT
 @inject UndoManager UndoManager
 @inject IntentService IntentService
-@inject OperationContext OperationContext
+@* @inject OperationContext OperationContext *@
 
 @using System.Text.Json
 @using BlazorApp.Core.Component
 @using BlazorApp.Core.Model
 @using BlazorApp.Core.Model.SnapShots
 @using BlazorApp.Core.Service
+@using BlazorApp.Core.Utility
 @using Service
 @using ViewModel
 
@@ -28,7 +29,7 @@
 </button>
 
 
-<CascadingValue Value="OperationContext">
+<CascadingValue Value="_operationContext">
 
     <h3>Voice Lab</h3>
 
@@ -53,111 +54,113 @@
         </TrackingScope>
     </AIInteractionScope>
  *@     
-
-    <AIInteractionScope DisplayName="個人情報一覧">
-        <p>個人情報一覧</p>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>RowNo</th>
-                    <th>完了</th>
-                    <th>名前</th>
-                    <th>年齢</th>
-                    <th>住所</th>
-                    <th>会社</th>
-                    <th>部署</th>
-                    <th>趣味</th>
-                    <th>メール</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (var i = 0; i < PersonList.Count; i++)
-                {
-                    var row = PersonList[i];
-                    var rowNo = i + 1;
+    <div style="max-height:50vh; overflow:auto;">
+        <AIInteractionScope DisplayName="個人情報一覧">
+            <p>個人情報一覧</p>
+            <table class="table">
+                <thead>
                     <tr>
-                        @* NOTE:
+                        <th>RowNo</th>
+                        <th>完了</th>
+                        <th>名前</th>
+                        <th>年齢</th>
+                        <th>住所</th>
+                        <th>会社</th>
+                        <th>部署</th>
+                        <th>趣味</th>
+                        <th>メール</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < PersonList.Count; i++)
+                    {
+                        var row = PersonList[i];
+                        var rowNo = i + 1;
+                        <tr>
+                            @* NOTE:
                     tbody配下にTrackingScopeを直接配置するとRenderTree/DOM構造が崩れ、
                     Undo・Trackingが正常に動作しない場合がある。 *@
-                        <TrackingScope ViewModel="row"
-                                       OnChanged="OnPersonChanged">
+                            <TrackingScope ViewModel="row"
+                                           OnChanged="OnPersonChanged">
 
-                            <td>@rowNo</td>
+                                <td>@rowNo</td>
 
-                            <td>
-                                <CheckBox DisplayName="完了"
-                                          @bind-Value="row.IsDone"
-                                          RowNo="rowNo"
-                                          ColNo="1" />
-                            </td>
-                            <td>
-                                <TextBox TValue="string"
-                                         DisplayName="名前"
-                                         @bind-Value="row.Name"
-                                         RowNo="@rowNo"
-                                         ColNo="2" />
-                            </td>
+                                <td>
+                                    <CheckBox DisplayName="完了"
+                                              @bind-Value="row.IsDone"
+                                              RowNo="rowNo"
+                                              ColNo="1" />
+                                </td>
+                                <td>
+                                    <TextBox TValue="string"
+                                             DisplayName="名前"
+                                             @bind-Value="row.Name"
+                                             RowNo="@rowNo"
+                                             ColNo="2" />
+                                </td>
 
-                            <td>
-                                <TextBox TValue="int"
-                                         DisplayName="年齢"
-                                         Unit="歳"
-                                         @bind-Value="row.Age"
-                                         RowNo="@rowNo"
-                                         ColNo="3" />
-                            </td>
+                                <td>
+                                    <TextBox TValue="int"
+                                             DisplayName="年齢"
+                                             Unit="歳"
+                                             @bind-Value="row.Age"
+                                             RowNo="@rowNo"
+                                             ColNo="3" />
+                                </td>
 
-                            <td>
-                                <TextBox TValue="string"
-                                         DisplayName="住所"
-                                         @bind-Value="row.Address"
-                                         RowNo="@rowNo"
-                                         ColNo="4" />
-                            </td>
+                                <td>
+                                    <TextBox TValue="string"
+                                             DisplayName="住所"
+                                             @bind-Value="row.Address"
+                                             RowNo="@rowNo"
+                                             ColNo="4" />
+                                </td>
 
-                            <td>
-                                <TextBox TValue="string"
-                                         DisplayName="会社"
-                                         @bind-Value="row.Company"
-                                         RowNo="@rowNo"
-                                         ColNo="5" />
-                            </td>
+                                <td>
+                                    <TextBox TValue="string"
+                                             DisplayName="会社"
+                                             @bind-Value="row.Company"
+                                             RowNo="@rowNo"
+                                             ColNo="5" />
+                                </td>
 
-                            <td>
-                                <TextBox TValue="string"
-                                         DisplayName="部署"
-                                         @bind-Value="row.Department"
-                                         RowNo="@rowNo"
-                                         ColNo="6" />
-                            </td>
+                                <td>
+                                    <TextBox TValue="string"
+                                             DisplayName="部署"
+                                             @bind-Value="row.Department"
+                                             RowNo="@rowNo"
+                                             ColNo="6" />
+                                </td>
 
-                            <td>
-                                <TextBox TValue="DateTime"
-                                         DisplayName="誕生日"
-                                         @bind-Value="row.Birthday"
-                                         RowNo="@rowNo"
-                                         ColNo="7" />
-                            </td>
+                                <td>
+                                    <TextBox TValue="DateTime"
+                                             DisplayName="誕生日"
+                                             @bind-Value="row.Birthday"
+                                             RowNo="@rowNo"
+                                             ColNo="7" />
+                                </td>
 
-                            <td>
-                                <TextBox TValue="string"
-                                         DisplayName="メール"
-                                         @bind-Value="row.Email"
-                                         RowNo="@rowNo"
-                                         ColNo="8" />
-                            </td>
-                        </TrackingScope>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </AIInteractionScope>
+                                <td>
+                                    <TextBox TValue="string"
+                                             DisplayName="メール"
+                                             @bind-Value="row.Email"
+                                             RowNo="@rowNo"
+                                             ColNo="8" />
+                                </td>
+                            </TrackingScope>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </AIInteractionScope>
+    </div>
 </CascadingValue>
 
 <div>
     <p>@status</p>
     <p>@result</p>
 </div>
+
 @if (IntentList.Any())
 {
     <div style="margin-top:20px;">
@@ -165,20 +168,48 @@
 
         @foreach (var intent in IntentList)
         {
-            <div>
-                @intent.Type |
-                Rows=@string.Join(",", intent.Rows) |
-                Column=@intent.Column |
-                Value=@intent.Value |
-                Confidence=@intent.Confidence |
-                TargetCondition=@intent.Reason
+            <div style="margin-bottom:10px;padding:5px;border-bottom:1px solid #ccc;">
+
+                <div>
+                    <b>@intent.Type</b>
+                    |
+                    Set=@intent.SetColumn → @intent.SetValue
+                    |
+                    Confidence=@intent.Confidence
+                </div>
+
+                @if (intent.Reason is not null)
+                {
+                    <div style="margin-left:20px;">
+
+                        <div>
+                            Expression:
+                            @intent.Reason.Expression
+                        </div>
+
+                        @foreach (var condition in intent.Reason.Conditions ?? [])
+                        {
+                            <div>
+                                @condition.Id :
+                                @condition.Column
+                                @condition.Operator
+                                @condition.Value
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         }
     </div>
 }
 
 
+
 @code {
+    #region PageState
+    private readonly OperationContext _operationContext = new();
+    #endregion
+
     #region Control
     Control NameControl { get; set; } = new();
     Control AddressControl { get; set; } = new();
@@ -265,18 +296,43 @@
             // 普通の文字列ならそのまま使う
         }
         // ★ ここで Map を作る
-        var operationMap = OperationContext.CreateOperationMap();
-#if DEBUG
-Console.WriteLine(
-    OperationContext.CreateOperationMap());
-#endif
+        var operationMap = _operationContext.CreateOperationMap();
+        // #if DEBUG
+        //         Console.WriteLine(
+        //             OperationContext.CreateOperationMap());
+        // #endif
 
         // ★ Intent を作る
         IntentList = await IntentService.ParseAsync(userText, operationMap);
         // Intent（実行)
         foreach (var intent in IntentList)
         {
-            ExecuteIntent(intent);
+            if (intent.Reason?.Conditions == null)
+            {
+                continue;
+            }
+
+            foreach (var condition in intent.Reason.Conditions)
+            {
+                // operationInfoからColumnの値一覧取得
+                var infos =
+                    _operationContext.CreateOperationInfos()
+                        .Where(x => x.DisplayName == condition.Column)
+                        .OrderBy(x => x.RowNo)
+                        .ToList();
+
+                condition.ResultMask =
+                    IntentResolver.CreateMask(
+                        infos.Select(x => x.Value).ToArray(),
+                        infos.First().DataType,
+                        condition.Operator,
+                        condition.Value);
+            }
+            // ここでConditions.Expression →Intent.Rows
+            var targetRows = IntentResolver.ToRowsFromConditions(intent.Reason);
+            // Index→Rowsに戻す 0→1
+            targetRows = targetRows.Select(x => x + 1).ToList();
+            ExecuteIntent(intent, targetRows);
         }
 
         status = "終了";
@@ -299,45 +355,45 @@ Console.WriteLine(
     }
 
 
-    private void ExecuteIntent(Intent intent)
+    private void ExecuteIntent(
+        Intent intent,
+        List<int> targetRows)
     {
         switch (intent.Type)
         {
             case IntentType.Set:
-                ApplySet(intent);
+                ApplySet(intent, targetRows);
                 break;
 
             case IntentType.Submit:
-                // ApplySubmit(intent);
+                // ApplySubmit(intent, targetRows);
                 break;
 
             case IntentType.Undo:
                 UndoManager.Undo();
                 break;
 
-            case IntentType.Select: // Open??
-                // ApplySelect(intent);
-                break;
-
-            default:
+            case IntentType.Select:
+                // ApplySelect(intent, targetRows);
                 break;
         }
     }
-
     #region Intent Excute
-    private void ApplySet(Intent intent)
+    private void ApplySet(
+        Intent intent,
+        List<int> targetRows)
     {
-        foreach (var row in intent.Rows)
+        foreach (var row in targetRows)
         {
             var operable =
-                OperationContext.FindOperable(
+                _operationContext.FindOperable(
                     row,
-                    intent.Column);
+                    intent.SetColumn);
 
             if (operable is null)
                 continue;
 
-            operable.SetValue(intent.Value);
+            operable.SetValue(intent.SetValue);
         }
     }
     #endregion
@@ -346,117 +402,205 @@ Console.WriteLine(
     {
         return
         [
-            new()
-        {
-            IsDone = false,
-            Name = "田中",
-            Age = 32,
-            Address = "大阪市",
-            Company = "ABC商事",
-            Department = "営業部",
-            Hobby = "釣り",
-            Email = "tanaka@abc.co.jp",
-            Birthday = new DateTime(1994, 5, 12),
-            Memo = "関西担当"
-        },
+        new() {
+                IsDone = false,
+                Name = "田中 一郎",
+                Age = 32,
+                Address = "大阪府大阪市北区梅田1-1-1",
+                Company = "ABC商事",
+                Department = "営業部",
+                Birthday = new DateTime(1994,5,12)
+            },
 
-        new()
-        {
-            IsDone = true,
-            Name = "山田",
-            Age = 28,
-            Address = "京都市",
-            Company = "ABC商事",
-            Department = "開発部",
-            Hobby = "読書",
-            Email = "yamada@abc.co.jp",
-            Birthday = new DateTime(1981, 2, 8),
-            Memo = "Blazor担当"
-        },
+            new() {
+                IsDone = false,
+                Name = "田中 花子",
+                Age = 29,
+                Address = "大阪府吹田市江坂町1-2-3",
+                Company = "ABC商事",
+                Department = "開発部",
+                Birthday = new DateTime(1995,2,8)
+            },
 
-        new()
-        {
-            IsDone = false,
-            Name = "鈴木",
-            Age = 45,
-            Address = "神戸市",
-            Company = "XYZ工業",
-            Department = "総務部",
-            Hobby = "ゴルフ",
-            Email = "suzuki@xyz.co.jp",
-            Birthday = new DateTime(1981, 10, 21),
-            Memo = "部長"
-        },
+            new() {
+                IsDone = false,
+                Name = "田中 健太",
+                Age = 45,
+                Address = "兵庫県神戸市中央区三宮町1-1-1",
+                Company = "XYZ工業",
+                Department = "総務部",
+                Birthday = new DateTime(1981,10,21)
+            },
 
-        new()
-        {
-            IsDone = false,
-            Name = "佐藤",
-            Age = 25,
-            Address = "奈良市",
-            Company = "XYZ工業",
-            Department = "営業部",
-            Hobby = "ゲーム",
-            Email = "sato@xyz.co.jp",
-            Birthday = new DateTime(2001, 7, 30),
-            Memo = "新卒3年目"
-        },
+            new() {
+                IsDone = false,
+                Name = "山田 一郎",
+                Age = 25,
+                Address = "奈良県奈良市西大寺1-1-1",
+                Company = "XYZ工業",
+                Department = "営業部",
+                Birthday = new DateTime(2001,7,30)
+            },
 
-        new()
-        {
-            IsDone = true,
-            Name = "高橋",
-            Age = 39,
-            Address = "和歌山市",
-            Company = "関西システム",
-            Department = "品質管理部",
-            Hobby = "ランニング",
-            Email = "takahashi@ks.co.jp",
-            Birthday = new DateTime(1987, 1, 16),
-            Memo = "品質責任者"
-        },
+            new() {
+                IsDone = false,
+                Name = "山田 花子",
+                Age = 39,
+                Address = "和歌山県和歌山市美園町1-1",
+                Company = "関西システム",
+                Department = "品質管理部",
+                Birthday = new DateTime(2000,1,16)
+            },
 
-        new()
-        {
-            IsDone = false,
-            Name = "中村",
-            Age = 51,
-            Address = "吹田市",
-            Company = "関西システム",
-            Department = "開発部",
-            Hobby = "写真",
-            Email = "nakamura@ks.co.jp",
-            Birthday = new DateTime(1975, 9, 3),
-            Memo = "アーキテクト"
-        },
+            new() {
+                IsDone = false,
+                Name = "山田 健太",
+                Age = 51,
+                Address = "大阪府吹田市豊津町1-1",
+                Company = "関西システム",
+                Department = "開発部",
+                Birthday = new DateTime(2003,3,25)
+            },
 
-        new()
-        {
-            IsDone = false,
-            Name = "井上",
-            Age = 22,
-            Address = "豊中市",
-            Company = "未来ソフト",
-            Department = "開発部",
-            Hobby = "映画鑑賞",
-            Email = "inoue@future.co.jp",
-            Birthday = new DateTime(2004, 3, 25),
-            Memo = "インターン出身"
-        },
+            new() {
+                IsDone = false,
+                Name = "鈴木 一郎",
+                Age = 22,
+                Address = "大阪府豊中市本町1-1",
+                Company = "未来ソフト",
+                Department = "開発部",
+                Birthday = new DateTime(2004,3,25)
+            },
 
-        new()
-        {
-            IsDone = true,
-            Name = "小林",
-            Age = 34,
-            Address = "茨木市",
-            Company = "未来ソフト",
-            Department = "営業部",
-            Hobby = "サッカー",
-            Email = "kobayashi@future.co.jp",
-            Birthday = new DateTime(1992, 11, 14),
-            Memo = "営業リーダー"
-        }
+            new() {
+                IsDone = false,
+                Name = "鈴木 花子",
+                Age = 34,
+                Address = "大阪府茨木市駅前1-1",
+                Company = "未来ソフト",
+                Department = "営業部",
+                Birthday = new DateTime(1992,11,14)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "鈴木 健太",
+                Age = 27,
+                Address = "京都府京都市中京区河原町1-1",
+                Company = "インサイト",
+                Department = "営業部",
+                Birthday = new DateTime(1997,6,2)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "佐藤 一郎",
+                Age = 24,
+                Address = "京都府宇治市宇治1-1",
+                Company = "インサイト",
+                Department = "開発部",
+                Birthday = new DateTime(2002,8,18)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "佐藤 花子",
+                Age = 36,
+                Address = "兵庫県西宮市甲風園1-1",
+                Company = "関西物流",
+                Department = "営業部",
+                Birthday = new DateTime(1990,4,10)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "佐藤 健太",
+                Age = 42,
+                Address = "兵庫県尼崎市潮江1-1",
+                Company = "関西物流",
+                Department = "総務部",
+                Birthday = new DateTime(1984,12,1)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "高橋 一郎",
+                Age = 31,
+                Address = "大阪府高槻市紺屋町1-1",
+                Company = "北大阪電機",
+                Department = "開発部",
+                Birthday = new DateTime(1995,1,1)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "高橋 花子",
+                Age = 30,
+                Address = "大阪府枚方市岡東町1-1",
+                Company = "北大阪電機",
+                Department = "営業部",
+                Birthday = new DateTime(1995,1,2)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "高橋 健太",
+                Age = 26,
+                Address = "滋賀県大津市京町1-1",
+                Company = "未来ソフト",
+                Department = "開発部",
+                Birthday = new DateTime(2000,1,1)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "中村 一郎",
+                Age = 26,
+                Address = "滋賀県草津市大路1-1",
+                Company = "未来ソフト",
+                Department = "営業部",
+                Birthday = new DateTime(2000,1,2)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "中村 花子",
+                Age = 47,
+                Address = "大阪府守口市京阪本通1-1",
+                Company = "ABC商事",
+                Department = "総務部",
+                Birthday = new DateTime(1979,9,1)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "中村 健太",
+                Age = 48,
+                Address = "大阪府門真市新橋町1-1",
+                Company = "ABC商事",
+                Department = "営業部",
+                Birthday = new DateTime(1978,9,2)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "井上 一郎",
+                Age = 23,
+                Address = "奈良県生駒市谷田町1-1",
+                Company = "XYZ工業",
+                Department = "開発部",
+                Birthday = new DateTime(2005,5,5)
+            },
+
+            new() {
+                IsDone = false,
+                Name = "井上 花子",
+                Age = 21,
+                Address = "奈良県橿原市内膳町1-1",
+                Company = "XYZ工業",
+                Department = "営業部",
+                Birthday = new DateTime(2006,6,6)
+            }
         ];
     }
 }

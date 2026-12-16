@@ -92,6 +92,7 @@
         {
             DisplayName = DisplayName,
             Value = Value,
+            DataType = TypeResolver.GetDataType<TValue>(),
             ComponentType = ComponentType,
             RowNo = RowNo ?? 0,
             ColNo = ColNo ?? 0,

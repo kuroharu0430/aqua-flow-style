@@ -13,11 +13,9 @@ namespace BlazorApp.Core.Model
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public IntentType Type { get; set; }
 
-        public List<int> Rows { get; set; } = [];
+        public string? SetColumn { get; set; }
 
-        public string? Column { get; set; }
-
-        public string? Value { get; set; }
+        public string? SetValue { get; set; }
 
         public float Confidence { get; set; }
 
@@ -29,20 +27,22 @@ namespace BlazorApp.Core.Model
 
     public sealed class ReasonInfo
     {
-        public List<ConditionInfo> Conditions { get; set; } = [];
+        public List<ConditionInfo>? Conditions { get; set; } = [];
 
-        public string Expression { get; set; } = "";
+        public string? Expression { get; set; } = "";
 
-        public List<int> ResultRows { get; set; } = [];
     }
 
     public sealed class ConditionInfo
     {
         public string Id { get; set; } = "";
 
-        public string Condition { get; set; } = "";
+        public string Column { get; set; } = "";
 
-        public List<int> Rows { get; set; } = [];
+        public string Operator { get; set; } = "";
+
+        public string Value { get; set; } = "";
+        public bool[]? ResultMask { get; set; }
     }
 
     public enum IntentType
