@@ -1,4 +1,4 @@
-﻿@page "/VoiceLab"
+﻿@page "/NaturalLanguageOperations"
 @rendermode InteractiveServer
 
 @inject IJSRuntime JS
@@ -6,39 +6,35 @@
 @inject SpeechToTextService STT
 @inject UndoManager UndoManager
 @inject IntentService IntentService
-@* @inject OperationContext OperationContext *@
 
 @using System.Text.Json
 @using BlazorApp.Core.Component
 @using BlazorApp.Core.Model
 @using BlazorApp.Core.Model.SnapShots
-@using BlazorApp.Core.Service
 @using BlazorApp.Core.Utility
 @using Service
 @using ViewModel
 
 
-<button class="button small undo" title="巻き戻しctrl+Z"
-        @onmousedown="() => UndoManager.Undo()" disabled="@(!UndoManager.CanUndo)">
-    <i class="fas fa-undo"></i>
-</button>
-
-<button class="button small redo" title="やり直しctrl+shift+Z"
-        @onmousedown="() => UndoManager.Redo()" disabled="@(!UndoManager.CanRedo)">
-    <i class="fas fa-redo"></i>
-</button>
-
-
 <CascadingValue Value="_operationContext">
 
-    <h3>Voice Lab</h3>
+    <h3>Natural Language Operations　～自然言語でデータ操作～</h3>
 
-    <h3>🎤 Audio Recorder Test</h3>
 
     <button @onclick="StartRecording">録音開始</button>
     <button @onclick="StopRecording">録音停止</button>
+    <button class="button small undo" title="巻き戻しctrl+Z"
+            @onmousedown="() => UndoManager.Undo()" disabled="@(!UndoManager.CanUndo)">
+        <i class="fas fa-undo"></i>
+    </button>
+
+    <button class="button small redo" title="やり直しctrl+shift+Z"
+            @onmousedown="() => UndoManager.Redo()" disabled="@(!UndoManager.CanRedo)">
+        <i class="fas fa-redo"></i>
+    </button>
+    <p>@status</p>
     
-    @*     <AIInteractionScope DisplayName="個人情報">
+    @*     <AIInteractionScope DisplayName="個人情報検索">
         <p>個人情報</p>
         <TrackingScope ViewModel="Person" OnChanged="OnPersonChanged">
             <div class="person-form">
@@ -76,13 +72,8 @@
                     {
                         var row = PersonList[i];
                         var rowNo = i + 1;
-                        <tr>
-                            @* NOTE:
-                    tbody配下にTrackingScopeを直接配置するとRenderTree/DOM構造が崩れ、
-                    Undo・Trackingが正常に動作しない場合がある。 *@
-                            <TrackingScope ViewModel="row"
-                                           OnChanged="OnPersonChanged">
-
+                        <TrackingScope ViewModel="row" OnChanged="OnPersonChanged">
+                            <tr>
                                 <td>@rowNo</td>
 
                                 <td>
@@ -147,8 +138,8 @@
                                              RowNo="@rowNo"
                                              ColNo="8" />
                                 </td>
-                            </TrackingScope>
-                        </tr>
+                            </tr>
+                        </TrackingScope>
                     }
                 </tbody>
             </table>
@@ -156,15 +147,23 @@
     </div>
 </CascadingValue>
 
-<div>
-    <p>@status</p>
-    <p>@result</p>
+<div class="position-relative">
+    <textarea class="form-control"
+              rows="2"
+              @bind="InstructionText">
+    </textarea>
+
+    <button class="btn btn-primary position-absolute"
+            style="right:8px; bottom:8px;"
+            @onclick="OnSubmitPrompt">
+        実行
+    </button>
 </div>
 
 @if (IntentList.Any())
 {
-    <div style="margin-top:20px;">
-        <h4>Intent一覧</h4>
+    <div style="margin-top:20px;background-color: #333;color:#fff;">
+        <h4>実行結果　一覧</h4>
 
         @foreach (var intent in IntentList)
         {
@@ -204,15 +203,9 @@
 }
 
 
-
 @code {
     #region PageState
     private readonly OperationContext _operationContext = new();
-    #endregion
-
-    #region Control
-    Control NameControl { get; set; } = new();
-    Control AddressControl { get; set; } = new();
     #endregion
 
     #region ViewModel
@@ -220,18 +213,16 @@
     private List<TestPerson> PersonList { get; set; } = new();
     private List<Intent> IntentList { get; set; } = new();
     # endregion
+
     private string status = "待機中";
-    private string result = "待機中";
+    private string InstructionText { get; set; } = string.Empty;
+
 
     #region LifeCycle
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        Person.Name = "少女A";
         PersonList = CreateDummyPersons();
-
-        // OperationContext
-
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -253,6 +244,7 @@
 
     #endregion
 
+    #region Tracking
     private Task OnPersonChanged(IReversible snapshot)
     {
         var snapshotList = new List<IReversible> { snapshot };
@@ -260,7 +252,15 @@
         UndoManager.Push(snap);
         return Task.CompletedTask;
     }
+    #endregion
 
+    #region UIEvent
+    protected async Task OnSubmitPrompt()
+    {
+        await ExecuteInstructionAsync(InstructionText);
+        InstructionText = string.Empty;
+    }
+    #endregion
 
     # region Recording
     private async Task StartRecording()
@@ -278,9 +278,8 @@
         var text = await STT.TranscribeAsync(chunks);
         status = "AI文字起こし完了";
         chunks.Clear();
-        result = text;
 
-        string userText = text;
+        var userText = text;
 
         try
         {
@@ -295,14 +294,15 @@
         {
             // 普通の文字列ならそのまま使う
         }
-        // ★ ここで Map を作る
-        var operationMap = _operationContext.CreateOperationMap();
-        // #if DEBUG
-        //         Console.WriteLine(
-        //             OperationContext.CreateOperationMap());
-        // #endif
+        await ExecuteInstructionAsync(userText);
+    }
 
-        // ★ Intent を作る
+    private async Task ExecuteInstructionAsync(string userText)
+    {
+        // Map を作る
+        var operationMap = _operationContext.CreateOperationMap();
+
+        // Intent を作る
         IntentList = await IntentService.ParseAsync(userText, operationMap);
         // Intent（実行)
         foreach (var intent in IntentList)
@@ -332,11 +332,13 @@
             var targetRows = IntentResolver.ToRowsFromConditions(intent.Reason);
             // Index→Rowsに戻す 0→1
             targetRows = targetRows.Select(x => x + 1).ToList();
+            // 実行
             ExecuteIntent(intent, targetRows);
         }
 
         status = "終了";
         StateHasChanged();
+
     }
     #endregion
 
@@ -398,6 +400,12 @@
     }
     #endregion
 
+
+
+    /// <summary>
+    /// Dummyデータ作成
+    /// </summary>
+    /// <returns></returns>
     private static List<TestPerson> CreateDummyPersons()
     {
         return
