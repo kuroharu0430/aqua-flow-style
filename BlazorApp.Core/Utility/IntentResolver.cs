@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -64,7 +65,32 @@ namespace BlazorApp.Core.Utility
 
         public static List<int> ToRowsFromConditions(ReasonInfo reson)
         {
-            var finalMask = EvaluateExpression(reson.Expression, reson);
+            // 元のreson壊さないようにLocal変数にしておく
+            var expression = reson.Expression ?? string.Empty;
+            var conditioons = reson.Conditions.ToList();
+
+            var LastTempId = 1;
+            // 括弧内の評価を先に行う
+            while (expression.Contains(")"))
+            {
+                var close = expression.IndexOf(')');
+                var open = expression[..close].LastIndexOf('(');
+                var inner = expression.Substring(open + 1, close - open - 1);
+                // inner評価
+                var newMask = EvaluateExpression(inner, conditioons);
+                var newConditionInfo = new ConditionInfo
+                {
+                    Id = "Temp" + LastTempId++,
+                    ResultMask = newMask
+                };
+                conditioons.Add(newConditionInfo);
+                // 文字列から（）内をRemove
+                expression = expression.Remove(open, close - open + 1);
+                // 文字列に評価後のMaskを挿入
+                expression = expression.Insert(open, newConditionInfo.Id);
+            }
+
+            var finalMask = EvaluateExpression(expression, conditioons);
 
             return finalMask
                 .Select((x, i) => new { x, i })
@@ -195,12 +221,12 @@ namespace BlazorApp.Core.Utility
 
         public static bool[] EvaluateExpression(
             string expression,
-            ReasonInfo reason)
+            List<ConditionInfo> conditions)
         {
             var parts = expression.Split(' ');
 
             var result =
-                reason.Conditions!
+                conditions!
                     .First(x => x.Id == parts[0])
                     .ResultMask!;
 
@@ -209,7 +235,7 @@ namespace BlazorApp.Core.Utility
                 var op = parts[i];
 
                 var next =
-                    reason.Conditions!
+                    conditions!
                         .First(x => x.Id == parts[i + 1])
                         .ResultMask!;
 
@@ -223,6 +249,16 @@ namespace BlazorApp.Core.Utility
 
             return result;
         }
+    }
+    public sealed class ExpressionNode
+    {
+        public string? Id { get; init; }
+
+        public string? Operator { get; init; }
+
+        public ExpressionNode? Left { get; init; }
+
+        public ExpressionNode? Right { get; init; }
     }
 
     public enum OperationDataType
