@@ -21,6 +21,10 @@ namespace BlazorApp.ViewModel
         public DateTime Birthday { get; set; }
         public string Memo { get; set; } = string.Empty;
 
+        #region UI状態
+        public EditableState EditableState { get; set; } = EditableState.Neutral;
+        #endregion
+
         #region ITrackable実装
         public TestPerson Prev { get; set; } = null!;
 
@@ -37,7 +41,8 @@ namespace BlazorApp.ViewModel
                 Hobby = Hobby,
                 Email = Email,
                 Birthday = Birthday,
-                Memo = Memo
+                Memo = Memo,
+                EditableState= EditableState
             };
         }
         public void CopyFrom(TestPerson other)
@@ -52,8 +57,8 @@ namespace BlazorApp.ViewModel
             Email = other.Email;
             Birthday = other.Birthday;
             Memo = other.Memo;
-
-            LayoutStatus = other.LayoutStatus;
+            Memo = other.Memo;
+            EditableState = other.EditableState;
         }
 
         public IReversible CreateSnapShot()
@@ -68,5 +73,14 @@ namespace BlazorApp.ViewModel
             );
         }
         #endregion
+    }
+    /// <summary>
+    /// 編集可能か、編集対象か
+    /// </summary>
+    public enum EditableState
+    {
+        Neutral,
+        Target,
+        Locked
     }
 }

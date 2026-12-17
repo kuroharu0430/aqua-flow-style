@@ -17,8 +17,6 @@ namespace BlazorApp.Core.Model
 
         public string? SetValue { get; set; }
 
-        public float Confidence { get; set; }
-
         public string RawText { get; set; } = "";
 
         public ReasonInfo? Reason { get; set; }

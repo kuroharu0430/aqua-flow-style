@@ -1,0 +1,118 @@
+﻿@using BlazorApp.Core.Component
+@using BlazorApp.Core.Model
+@using BlazorApp.Core.Utility
+@using ViewModel
+
+@implements IAIOperable
+
+<style>
+    .editable-state-select {
+        width: 42px;
+        padding: 4px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: transparent;
+        text-align: center;
+        font-size: 16px;
+        cursor: pointer;
+    }
+</style>
+
+<div class="editable-state-picker">
+    <select class="editable-state-select"
+            style="color:@IconColor"
+            value="@Value"
+            @onchange="OnChange"
+            aria-label="編集状態"
+            title="@Value">
+
+        <option value="Neutral">○</option>
+        <option value="Target">✓</option>
+        <option value="Locked">🔒</option>
+    </select>
+</div>
+
+@code {
+    [CascadingParameter]
+    TrackingScope<TestPerson>? Scope { get; set; }
+
+    [CascadingParameter]
+    AIInteractionScope? AIScope { get; set; }
+
+    [Parameter]
+    public EditableState Value { get; set; } = EditableState.Neutral;
+
+    [Parameter]
+    public EventCallback<EditableState> ValueChanged { get; set; }
+
+    [Parameter]
+    public string DisplayName { get; set; } = "編集状態";
+
+    [Parameter]
+    public int? RowNo { get; set; }
+
+    [Parameter]
+    public int? ColNo { get; set; }
+
+    private const string ComponentType = "EditableStatePicker";
+
+    private string Icon => Value switch
+    {
+        EditableState.Neutral => "○",
+        EditableState.Target => "✓",
+        EditableState.Locked => "🔒",
+        _ => "○"
+    };
+
+    private string IconColor => Value switch
+    {
+        EditableState.Neutral => "#888888",
+        EditableState.Target => "#0078D4",
+        EditableState.Locked => "#555555",
+        _ => "#888888"
+    };
+
+    protected override void OnInitialized()
+    {
+        AIScope?.Register(this);
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        await SetValue(e.Value?.ToString());
+    }
+
+    public async Task SetValue(object? value)
+    {
+        if (!Enum.TryParse<EditableState>(
+                value?.ToString(),
+                true,
+                out var converted))
+            return;
+
+        if (!Enum.IsDefined(converted))
+            return;
+
+        if (Value == converted)
+            return;
+
+        if (Scope is not null)
+            await Scope.NotifyChangedAsync();
+
+        await ValueChanged.InvokeAsync(converted);
+    }
+
+    public object CreateOperationInfo()
+    {
+        return new OperationInfo
+        {
+            DisplayName = DisplayName,
+            Value = Value,
+            DataType = TypeResolver.GetDataType<EditableState>(),
+            ComponentType = ComponentType,
+            RowNo = RowNo ?? 0,
+            ColNo = ColNo ?? 0,
+            Description = string.Empty
+        };
+    }
+}

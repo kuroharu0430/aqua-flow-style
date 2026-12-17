@@ -56,7 +56,8 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>RowNo</th>
+                        <th></th>
+                        <th>No</th>
                         <th>完了</th>
                         <th>名前</th>
                         <th>年齢</th>
@@ -73,9 +74,21 @@
                         var row = PersonList[i];
                         var rowNo = i + 1;
                         <TrackingScope ViewModel="row" OnChanged="OnPersonChanged">
-                            <tr>
-                                <td>@rowNo</td>
-
+                            <tr style="--bs-table-bg: 
+                                @(row.EditableState switch
+                                {
+                                    EditableState.Neutral => "#F5F5F5",
+                                    EditableState.Target => "#DCEEFF",
+                                    EditableState.Locked => "#D0D0D0",
+                                    _ => "#FFFFFF"
+                                });">
+                    <td>@rowNo</td>
+                                <td>
+                                    <EditableStatePicker DisplayName="編集状態"
+                                                         @bind-Value="row.EditableState"
+                                                         RowNo="@rowNo"
+                                                         ColNo="0" />
+                                </td>
                                 <td>
                                     <CheckBox DisplayName="完了"
                                               @bind-Value="row.IsDone"
@@ -130,14 +143,6 @@
                                              RowNo="@rowNo"
                                              ColNo="7" />
                                 </td>
-
-                                <td>
-                                    <TextBox TValue="string"
-                                             DisplayName="メール"
-                                             @bind-Value="row.Email"
-                                             RowNo="@rowNo"
-                                             ColNo="8" />
-                                </td>
                             </tr>
                         </TrackingScope>
                     }
@@ -173,10 +178,10 @@
                     <b>@intent.Type</b>
                     |
                     Set=@intent.SetColumn → @intent.SetValue
-                    |
-                    Confidence=@intent.Confidence
                 </div>
-
+                <div>
+                    RawText: @intent.RawText
+                </div>
                 @if (intent.Reason is not null)
                 {
                     <div style="margin-left:20px;">
@@ -376,14 +381,12 @@
                 break;
 
             case IntentType.Select:
-                // ApplySelect(intent, targetRows);
+                ApplySelect(intent, targetRows);
                 break;
         }
     }
     #region Intent Excute
-    private void ApplySet(
-        Intent intent,
-        List<int> targetRows)
+    private void ApplySet(Intent intent, List<int> targetRows)
     {
         foreach (var row in targetRows)
         {
@@ -396,6 +399,22 @@
                 continue;
 
             operable.SetValue(intent.SetValue);
+        }
+    }
+
+    private void ApplySelect(Intent intent, List<int> targetRows)
+    {
+        foreach (var row in targetRows)
+        {
+            var operable =
+                _operationContext.FindOperable(
+                    row,
+                    "編集状態");
+
+            if (operable is null)
+                continue;
+
+            operable.SetValue(EditableState.Target);
         }
     }
     #endregion

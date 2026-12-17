@@ -25,7 +25,7 @@ namespace BlazorApp.Core.Model
                                   "Type":"Set",
                                   "SetColumn":"趣味",
                                   "SetValue":"マラソン",
-                                  "Confidence":0.82,
+                                  "RawText":"田中さんまたは年齢40歳未満の人の趣味をマラソンに変えて",
                                   "Reason":{
                                     "Conditions":[
                                         {
@@ -58,6 +58,10 @@ namespace BlazorApp.Core.Model
 
                             ・SetValue
                               設定する値
+
+                            ・RawText
+                              ユーザーの発話から、このIntentに対応する原文をそのまま抽出する。
+                              省略・要約・言い換えは禁止
 
                             ・Id
                               Conditionを識別するためのID

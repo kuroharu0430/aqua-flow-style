@@ -48,8 +48,7 @@
             await Scope.NotifyChangedAsync();
         }
 
-        var value =
-            TypeResolver.Convert<TValue>(newValue);
+        var value = TypeResolver.Convert<TValue>(newValue);
 
         await ValueChanged.InvokeAsync(value);
     }
@@ -68,18 +67,7 @@
             await Scope.NotifyChangedAsync();
         }
 
-        TValue? converted;
-
-        if (value is TValue t)
-        {
-            converted = t;
-        }
-        else
-        {
-            converted =
-                TypeResolver.Convert<TValue>(
-                    value?.ToString());
-        }
+        var converted = TypeResolver.Convert<TValue>(value?.ToString());
 
         Value = converted;
 
